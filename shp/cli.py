@@ -65,7 +65,7 @@ def cmd_demo(args) -> None:
         print("No incident: every source passed its contract.")
     for source in res.decisions:
         path = ws.incidents / f"{bench.CHAOS_DAY}_{source}.md"
-        print(path.read_text())
+        print(path.read_text(encoding="utf-8"))
     print(f"Day loaded into warehouse: {res.loaded}" + (f" (quarantined by {res.held_by})" if not res.loaded else ""))
     if res.loaded:
         snap = snapshot(ws, bench.CHAOS_DAY)
@@ -94,11 +94,13 @@ def cmd_bench(args) -> None:
                       f"WRONG FIXES {sm['wrong_fixes']}")
         print(f"--> LLM cost ${summary['llm_cost_usd']}")
     table = bench.scenario_table(results)
-    (out / "scenario_matrix.md").write_text(table + "\n")
+    (out / "scenario_matrix.md").write_text(table + "\n", encoding="utf-8")
     print("\n" + table)
 
 
 def main(argv=None) -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(prog="shp", description="Self-healing data pipeline")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("scenarios").set_defaults(fn=cmd_scenarios)

@@ -45,18 +45,19 @@ class Workspace:
         path = self.patches / f"{source}.yaml"
         if not path.exists():
             return []
-        return [Op.parse(o) for o in (yaml.safe_load(path.read_text()) or {}).get("ops", [])]
+        return [Op.parse(o) for o in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("ops", [])]
 
     def save_patch(self, source: str, ops: list[Op], note: str) -> Path:
         path = self.patches / f"{source}.yaml"
         path.write_text(yaml.safe_dump(
-            {"source": source, "note": note, "ops": [o.as_dict() for o in ops]}, sort_keys=False))
+            {"source": source, "note": note, "ops": [o.as_dict() for o in ops]}, sort_keys=False),
+            encoding="utf-8")
         return path
 
     # -- state -----------------------------------------------------------------------------
     def history(self, source: str) -> list[dict]:
         path = self.state / f"{source}.history.json"
-        return json.loads(path.read_text()) if path.exists() else []
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
     def last_good(self, source: str) -> tuple[pd.DataFrame, str] | None:
         path = self.state / f"{source}.last_good.pkl"
@@ -73,7 +74,7 @@ class Workspace:
         medians = {c: float(typed[c].median()) for c in contract.distribution if c in typed}
         hist = [h for h in hist if h["day"] != day.isoformat()]
         hist.append({"day": day.isoformat(), "rows": raw_rows, "medians": medians})
-        (self.state / f"{source}.history.json").write_text(json.dumps(hist[-30:], indent=1))
+        (self.state / f"{source}.history.json").write_text(json.dumps(hist[-30:], indent=1), encoding="utf-8")
         with open(self.state / f"{source}.last_good.pkl", "wb") as f:
             pickle.dump((typed, day.isoformat()), f)
 
@@ -89,8 +90,9 @@ def extract(ws: Workspace, source: str, day: date, opts: dict | None = None) -> 
         raise SourceMissing(f"{path.name} was not delivered for {day}")
     if ws.contracts[source].format == "csv":
         return pd.read_csv(path, dtype=str, sep=opts.get("delimiter", ","), keep_default_na=False,
-                           na_values=[""], engine="python", skiprows=opts.get("skip_rows", 0))
-    text = path.read_text()
+                           na_values=[""], engine="python", skiprows=opts.get("skip_rows", 0),
+                           encoding="utf-8")
+    text = path.read_text(encoding="utf-8")
     if opts.get("skip_rows"):
         text = "\n".join(text.splitlines()[opts["skip_rows"]:])
     records = json.loads(text)

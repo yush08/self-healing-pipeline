@@ -29,15 +29,15 @@ class Scenario:
 
 # -- file helpers ----------------------------------------------------------------------------
 def _read_json(folder: Path, name: str) -> list[dict]:
-    return json.loads((folder / name).read_text())
+    return json.loads((folder / name).read_text(encoding="utf-8"))
 
 
 def _write_json(folder: Path, name: str, rows) -> None:
-    (folder / name).write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    (folder / name).write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 def _read_csv(folder: Path) -> list[dict]:
-    with open(folder / "customers.csv", newline="") as f:
+    with open(folder / "customers.csv", newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -46,7 +46,7 @@ def _write_csv(folder: Path, rows: list[dict], delimiter: str = ",") -> None:
     w = csv.DictWriter(buf, fieldnames=list(rows[0]), delimiter=delimiter)
     w.writeheader()
     w.writerows(rows)
-    (folder / "customers.csv").write_text(buf.getvalue())
+    (folder / "customers.csv").write_text(buf.getvalue(), encoding="utf-8")
 
 
 def _orders(fn):
@@ -221,7 +221,7 @@ def _european_decimals(rows, r):
 
 def _preamble(folder: Path, r: np.random.Generator) -> None:
     path = folder / "customers.csv"
-    path.write_text("# CRM export generated automatically - do not edit\n" + path.read_text())
+    path.write_text("# CRM export generated automatically - do not edit\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def _uppercase_headers(rows, r):
@@ -232,7 +232,7 @@ def _stale_resend(folder: Path, r: np.random.Generator) -> None:
     from datetime import date, timedelta
     day = date.fromisoformat(folder.name) - timedelta(days=1)
     prev = folder.parent / day.isoformat() / "orders.json"
-    (folder / "orders.json").write_text(prev.read_text())
+    (folder / "orders.json").write_text(prev.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def _fx_inverted(folder: Path, r: np.random.Generator) -> None:

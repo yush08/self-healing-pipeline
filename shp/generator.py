@@ -95,10 +95,10 @@ def write_landing(landing_root: Path, seed: int, day: date) -> Path:
     """Write one day's deliveries exactly as the vendors would send them."""
     folder = landing_root / day.isoformat()
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "orders.json").write_text(json.dumps(orders(seed, day), indent=1))
-    (folder / "fx_rates.json").write_text(json.dumps(fx_rates(seed, day), indent=1))
+    (folder / "orders.json").write_text(json.dumps(orders(seed, day), indent=1), encoding="utf-8")
+    (folder / "fx_rates.json").write_text(json.dumps(fx_rates(seed, day), indent=1), encoding="utf-8")
     cust = customers(seed, day)
-    with open(folder / "customers.csv", "w", newline="") as f:
+    with open(folder / "customers.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(cust[0]))
         w.writeheader()
         w.writerows(cust)

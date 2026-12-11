@@ -43,4 +43,4 @@ def render_incident(incident: "Incident", decision: "Decision") -> str:
 
 def write_incident(ws: "Workspace", incident: "Incident", decision: "Decision") -> None:
     path = ws.incidents / f"{incident.day}_{incident.source}.md"
-    path.write_text(render_incident(incident, decision))
+    path.write_text(render_incident(incident, decision), encoding="utf-8")

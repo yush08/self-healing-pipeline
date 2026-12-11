@@ -27,7 +27,7 @@ class Contract:
 
     @classmethod
     def load(cls, source: str, directory: Path = CONTRACT_DIR) -> "Contract":
-        spec = yaml.safe_load((directory / f"{source}.yaml").read_text())
+        spec = yaml.safe_load((directory / f"{source}.yaml").read_text(encoding="utf-8"))
         return cls(**spec)
 
     def as_dict(self) -> dict:

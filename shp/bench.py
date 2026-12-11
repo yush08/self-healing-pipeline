@@ -160,7 +160,8 @@ def write_results(outcomes: list[Outcome], label: str, out_dir: Path) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     summary = summarize(outcomes)
     (out_dir / f"{label}.json").write_text(json.dumps(
-        {"label": label, "summary": summary, "runs": [asdict(o) for o in outcomes]}, indent=1))
+        {"label": label, "summary": summary, "runs": [asdict(o) for o in outcomes]}, indent=1),
+        encoding="utf-8")
     return summary
 
 

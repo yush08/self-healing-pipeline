@@ -109,7 +109,7 @@ class AgentHealer(Healer):
             path = incident.ws.file_for(incident.source, incident.day)
             if not path.exists():
                 return f"{path.name} does not exist for {incident.day}."
-            lines = path.read_text(errors="replace").splitlines()[: max(1, min(int(args["n"]), 40))]
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()[: max(1, min(int(args["n"]), 40))]
             return "\n".join(lines)
         if name == "profile_column":
             col = args["column"]
