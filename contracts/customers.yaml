@@ -1,0 +1,14 @@
+# Data contract for the customer master (a full CSV snapshot delivered daily).
+source: customers
+kind: master
+format: csv
+primary_key: [customer_id]
+columns:
+  customer_id: {type: int}
+  name:        {type: string}
+  city:        {type: string, max_null_rate: 0.05}
+  signup_date: {type: date, window_days: [-3650, 0]}
+  segment:     {type: string, allowed: [CONSUMER, SMB, ENTERPRISE]}
+volume:
+  min_ratio: 0.9
+  max_ratio: 1.2

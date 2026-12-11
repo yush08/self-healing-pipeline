@@ -1,0 +1,12 @@
+# Data contract for daily FX reference rates (JSON).
+source: fx_rates
+kind: reference            # reference data may fall back to the last good snapshot
+max_staleness_days: 3
+format: json
+primary_key: [currency]
+columns:
+  date:        {type: date, window_days: [-3, 0]}
+  currency:    {type: string, allowed: [INR, USD, EUR]}
+  rate_to_inr: {type: float, min: 0}
+distribution:
+  rate_to_inr: {max_ratio: 1.5}

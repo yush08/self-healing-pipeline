@@ -1,0 +1,17 @@
+# Data contract for the orders feed (a transactional JSON API export).
+source: orders
+kind: transactional        # transactional data can never be replaced by an old snapshot
+format: json
+primary_key: [order_id]
+columns:
+  order_id:    {type: string, pattern: '^ORD-\d+$'}
+  customer_id: {type: int, references: customers.customer_id}
+  order_ts:    {type: datetime, window_days: [-1, 1]}   # must fall within a day of the batch date
+  amount:      {type: float, min: 0}
+  currency:    {type: string, allowed: [INR, USD, EUR]}
+  status:      {type: string, allowed: [COMPLETED, CANCELLED, REFUNDED]}
+volume:
+  min_ratio: 0.6           # vs trailing average of accepted days
+  max_ratio: 1.6
+distribution:
+  amount: {max_ratio: 3.0} # daily median may not drift more than 3x from baseline

@@ -1,0 +1,15 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - name: Offline benchmark (fails the build if any healer change introduces a wrong fix)
+        run: |
+          python -m shp bench --healer rules --seeds 2 --out bench-out
+          python -c "import json,sys; s=json.load(open('bench-out/rules.json'))['summary']; print(s); sys.exit(1 if s['wrong_fixes'] else 0)"
