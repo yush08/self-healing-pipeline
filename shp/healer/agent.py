@@ -135,14 +135,18 @@ class AgentHealer(Healer):
         raise ValueError(f"unknown tool {name}")
 
     # -- loop ---------------------------------------------------------------------------------
-    def heal(self, incident) -> Decision:
+    @staticmethod
+    def _brief(incident) -> dict:
         res = incident.result
-        brief = {
+        return {
             "source": incident.source, "batch_date": incident.day.isoformat(),
             "contract": incident.contract.as_dict(),
             "existing_patch": [o.as_dict() for o in res.ops],
             "violations": [v.as_dict() for v in res.violations],
         }
+
+    def heal(self, incident) -> Decision:
+        brief = self._brief(incident)
         messages = [{"role": "user", "content":
                      "Today's delivery failed. Incident brief:\n" + json.dumps(brief, indent=1, default=str)}]
         steps: list[str] = []

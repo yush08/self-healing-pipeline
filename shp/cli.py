@@ -2,7 +2,7 @@
 
   python -m shp demo --scenario column_renamed      # one breakage, narrated end to end
   python -m shp bench --healer rules naive none     # offline benchmark, no API key needed
-  python -m shp bench --healer hybrid --seeds 1      # rules + Claude agent (needs ANTHROPIC_API_KEY)
+  python -m shp bench --healer hybrid --seeds 1      # rules + free local LLM agent (Ollama)
   python -m shp scenarios                           # list every chaos scenario
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ from .pipeline import Workspace, run_day, snapshot
 from .report import render_incident
 
 
-def make_healer(name: str):
+def make_healer(name: str, llm: str = "ollama"):
     from .healer.naive import NaiveHealer
     from .healer.rules import RuleHealer
     if name == "none":
@@ -30,10 +30,15 @@ def make_healer(name: str):
     if name == "naive":
         return NaiveHealer()
     from .healer.agent import AgentHealer, HybridHealer
+    if llm == "claude":
+        agent = AgentHealer()
+    else:
+        from .healer.free_llm import FreeLLMHealer
+        agent = FreeLLMHealer(llm)
     if name == "agent":
-        return AgentHealer()
+        return agent
     if name == "hybrid":
-        return HybridHealer(RuleHealer(), AgentHealer())
+        return HybridHealer(RuleHealer(), agent)
     raise SystemExit(f"unknown healer {name}")
 
 
@@ -45,7 +50,7 @@ def cmd_scenarios(_args) -> None:
 
 def cmd_demo(args) -> None:
     scenario = BY_NAME[args.scenario]
-    healer = make_healer(args.healer)
+    healer = make_healer(args.healer, args.llm)
     root = Path(args.workspace) if args.workspace else Path(tempfile.mkdtemp(prefix="shp-demo-"))
     if root.exists() and args.workspace:
         shutil.rmtree(root)
@@ -77,7 +82,7 @@ def cmd_bench(args) -> None:
     results = {}
     for name in args.healer:
         print(f"\n=== healer: {name} ===")
-        outcomes = bench.run_benchmark(make_healer(name), seeds, scenarios)
+        outcomes = bench.run_benchmark(make_healer(name, args.llm), seeds, scenarios)
         summary = bench.write_results(outcomes, name, out)
         results[name] = outcomes
         for part in ("known", "heldout"):
@@ -101,12 +106,16 @@ def main(argv=None) -> None:
     d.add_argument("--scenario", default="column_renamed", choices=sorted(BY_NAME))
     d.add_argument("--healer", default="rules", choices=["none", "rules", "naive", "agent", "hybrid"])
     d.add_argument("--seed", type=int, default=1)
+    d.add_argument("--llm", default="ollama", choices=["ollama", "groq", "gemini", "claude"],
+                   help="model behind the agent tier (ollama = free and local)")
     d.add_argument("--workspace", default=None)
     d.set_defaults(fn=cmd_demo)
     b = sub.add_parser("bench")
     b.add_argument("--healer", nargs="+", default=["none", "naive", "rules"],
                    choices=["none", "rules", "naive", "agent", "hybrid"])
     b.add_argument("--seeds", type=int, default=3)
+    b.add_argument("--llm", default="ollama", choices=["ollama", "groq", "gemini", "claude"],
+                   help="model behind the agent tier (ollama = free and local)")
     b.add_argument("--scenario", nargs="*", default=None)
     b.add_argument("--heldout-only", action="store_true")
     b.add_argument("--out", default="results")

@@ -15,7 +15,7 @@ against ground truth, so it never takes the pipeline's own word for it.
 | No healing (contracts only) | 30 / 84 | 0% | 100% | **0** |
 | Naive "make it green" (coerce + drop bad rows) | 12 / 84 | 11% | 11% | **60** 🔥 |
 | **Rule engine + verification gate** | **75 / 84** | **83%** | **100%** | **0** |
-| Rules + Claude agent (hybrid) | *run it: `python -m shp bench --healer hybrid`* | | | |
+| Rules + LLM agent (hybrid, free local model) | *run it: `python -m shp bench --healer hybrid`* | | | |
 
 *84 runs = 28 scenarios × 3 random seeds. "Silent corruption" means the pipeline loaded data that
 differs from the ground truth for that day, or loaded data it should have quarantined.*
@@ -33,7 +33,7 @@ flowchart LR
     C[Chaos injector<br/>28 breakage types] -.->|sabotage| L
     L --> E[Extract] --> A[Adapter<br/>learned patches] --> K{Data contract<br/>schema · types · nulls · enums<br/>volume · distribution · freshness}
     K -->|pass| W[(DuckDB star schema<br/>fact_orders + 3 dims)]
-    K -->|fail| H[Healer<br/>tier 1: rule playbooks<br/>tier 2: Claude agent]
+    K -->|fail| H[Healer<br/>tier 1: rule playbooks<br/>tier 2: LLM agent<br/>(free local model)]
     H -->|proposed patch| G{Verification gate<br/>policy · dry run · row count}
     G -->|pass| P[Save patch + incident report] --> A
     G -->|fail| Q[Quarantine the day<br/>+ escalate to human]
@@ -59,7 +59,9 @@ ops:
 **3. Two-tier healing.**
 - **Tier 1: rule playbooks** (`shp/healer/rules.py`). Instant, free and explainable. They fix
   known drift patterns and escalate anything they can't prove.
-- **Tier 2: Claude agent** (`shp/healer/agent.py`). For breakages no playbook covers. It
+- **Tier 2: LLM agent** (`shp/healer/free_llm.py`, `shp/healer/agent.py`). For breakages no
+  playbook covers. It runs **free** on a local open model through Ollama (or the Groq / Gemini
+  free tiers), with Claude as an optional upgrade. It
   investigates with read-only tools (`inspect_raw`, `inspect_file_text`, `profile_column`),
   iterates with `dry_run_patch`, then submits a patch or an escalation with a root-cause note.
 
@@ -70,7 +72,7 @@ propose, the gate decides*. No fix is applied unless it passes every check:
 - **Dry run:** the patched data must pass the full contract with zero errors.
 - **Row preservation:** no rows may disappear except exact duplicates.
 
-Because of this, an LLM can be given real power over a production pipeline. In the test suite,
+Because of this, an LLM (even a small free one) can be given real power over a production pipeline. In the test suite,
 an agent that tries to map a new status `PARTIALLY_REFUNDED → REFUNDED` is stopped by the gate.
 
 **5. Atomic days.** If any source is still broken after healing, the whole day is quarantined.
@@ -118,16 +120,30 @@ pip install -r requirements.txt
 python -m shp scenarios                                   # list the 28 breakages
 python -m shp demo --scenario unit_change_minor           # watch one incident end to end
 python -m shp bench --healer none naive rules             # offline benchmark (~3 min, no API key)
-pytest -q                                                 # 36 tests
+pytest -q                                                 # 37 tests
 ```
 
-To run the Claude agent tier (it uses `claude-opus-5-5`; set `SHP_MODEL` to change it):
+### The agent tier, for free
+
+Everything above runs offline at no cost. The LLM agent defaults to a **local open model via
+[Ollama](https://ollama.com)**: no account, no API key, no cost.
 
 ```bash
-ant auth login            # or: export ANTHROPIC_API_KEY=...
+ollama pull qwen2.5:7b                                    # one-time download (~4.7 GB)
 python -m shp demo --scenario european_decimals --healer hybrid
 python -m shp bench --healer hybrid --seeds 3 --heldout-only
 ```
+
+There's no GPU or no room for the model? Use a free hosted tier instead:
+
+```bash
+export GROQ_API_KEY=...     && python -m shp bench --healer hybrid --llm groq     # console.groq.com
+export GEMINI_API_KEY=...   && python -m shp bench --healer hybrid --llm gemini   # aistudio.google.com
+```
+
+`SHP_MODEL` overrides the model name for any provider. `--llm claude` uses the Claude API (paid).
+A small free model makes more mistakes than a frontier one, but it can't corrupt the
+warehouse: every fix it proposes still has to pass the verification gate.
 
 Every incident writes a report like [`docs/example_incident.md`](docs/example_incident.md):
 what broke, the root cause, the patch, and the investigation trace.
@@ -141,12 +157,12 @@ shp/chaos.py      28 breakage scenarios, each with its expected correct response
 shp/contracts.py  contract validator -> structured violations
 shp/adapter.py    the patch language
 shp/pipeline.py   extract -> adapt -> validate -> heal -> atomic load to DuckDB
-shp/healer/       rules.py · agent.py (Claude) · gate.py · naive.py
+shp/healer/       rules.py · free_llm.py · agent.py (Claude) · gate.py · naive.py
 shp/bench.py      scoring against ground truth
-tests/            36 tests incl. a scripted fake Claude client (no network needed)
+tests/            37 tests incl. scripted fake LLM clients (no network needed)
 ```
 
 ## Tech
 
 Python · pandas · DuckDB (star schema) · data contracts · anomaly detection on volume and
-distribution · Claude API (tool use, adaptive thinking, strict tool schemas) · pytest · GitHub Actions
+distribution · LLM tool-use agents (Ollama / Groq / Gemini / Claude) · pytest · GitHub Actions

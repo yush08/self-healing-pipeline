@@ -150,3 +150,41 @@ def test_agent_bad_fix_is_stopped_by_gate(base, tmp_path):
         "action": "heal", "ops": patch, "confidence": 0.8, "root_cause": "close enough"}))])
     res = run_day(ws, bench.CHAOS_DAY, AgentHealer(client=client))
     assert not res.loaded and res.decisions["orders"].action == "escalate"
+
+
+# -- free-model agent (OpenAI-compatible: Ollama / Groq / Gemini), scripted fake client ---------
+class FakeChat:
+    def __init__(self, script):
+        self.script = list(script)
+        self.requests = []
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+    def _create(self, **kwargs):
+        self.requests.append({**kwargs, "messages": list(kwargs["messages"])})
+        calls = self.script.pop(0)
+        tool_calls = [SimpleNamespace(id=f"c{i}", type="function",
+                                      function=SimpleNamespace(name=n, arguments=a),
+                                      model_dump=lambda i=i, n=n, a=a: {"id": f"c{i}", "type": "function",
+                                                                        "function": {"name": n, "arguments": a}})
+                      for i, (n, a) in enumerate(calls)]
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="", tool_calls=tool_calls or None))])
+
+
+def test_free_llm_agent_heals_and_recovers_from_bad_json(base, tmp_path):
+    import json as _json
+    from shp.healer.free_llm import FreeLLMHealer
+    ws = chaos_workspace(base, tmp_path, "european_decimals")
+    patch = [{"op": "replace_text", "column": "amount", "arg": ".=>"},
+             {"op": "replace_text", "column": "amount", "arg": ",=>."}]
+    client = FakeChat([
+        [("profile_column", '{"column": "amount"')],                       # malformed JSON, small models do this
+        [("profile_column", '{"column": "amount"}')],
+        [("dry_run_patch", _json.dumps({"ops": patch}))],
+        [("submit_decision", _json.dumps({"action": "heal", "ops": patch, "confidence": 0.85,
+                                          "root_cause": "Amounts switched to EU decimal format."}))],
+    ])
+    res = run_day(ws, bench.CHAOS_DAY, FreeLLMHealer("ollama", client=client, model="qwen2.5:7b"))
+    assert res.loaded
+    assert client.requests[0]["tools"][0]["type"] == "function"
+    assert "not valid JSON" in client.requests[1]["messages"][-1]["content"]
+    assert res.decisions["orders"].healer == "agent(ollama:qwen2.5:7b)"
