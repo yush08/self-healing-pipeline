@@ -120,7 +120,7 @@ pip install -r requirements.txt
 python -m shp scenarios                                   # list the 28 breakages
 python -m shp demo --scenario unit_change_minor           # watch one incident end to end
 python -m shp bench --healer none naive rules             # offline benchmark (~3 min, no API key)
-pytest -q                                                 # 37 tests
+pytest -q                                                 # 38 tests
 ```
 
 ### The agent tier, for free
@@ -159,7 +159,7 @@ shp/adapter.py    the patch language
 shp/pipeline.py   extract -> adapt -> validate -> heal -> atomic load to DuckDB
 shp/healer/       rules.py · free_llm.py · agent.py (Claude) · gate.py · naive.py
 shp/bench.py      scoring against ground truth
-tests/            37 tests incl. scripted fake LLM clients (no network needed)
+tests/            38 tests incl. scripted fake LLM clients (no network needed)
 ```
 
 ## Tech

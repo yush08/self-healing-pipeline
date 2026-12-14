@@ -8,6 +8,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
+      - run: pip install rapidfuzz   # CI only: lets test_strsim check our pure-Python strsim against it
       - run: pytest -q
       - name: Offline benchmark (fails the build if any healer change introduces a wrong fix)
         run: |

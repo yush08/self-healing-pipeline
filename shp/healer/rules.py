@@ -7,9 +7,9 @@ import re
 from datetime import timedelta
 
 import pandas as pd
-from rapidfuzz import fuzz
 
 from ..adapter import Op, PatchError, apply_ops
+from ..strsim import partial_ratio, ratio
 from ..contracts import errors_only
 from .base import Decision, Healer
 
@@ -121,7 +121,7 @@ class RuleHealer(Healer):
         candidates = [c for c in adapted.columns if c not in contract.columns]
         scored = []
         for c in candidates:
-            name_score = max(fuzz.ratio(_norm(c), _norm(missing)), fuzz.partial_ratio(_norm(c), _norm(missing)))
+            name_score = max(ratio(_norm(c), _norm(missing)), partial_ratio(_norm(c), _norm(missing)))
             col = adapted[c]
             if spec["type"] in ("int", "float"):
                 parsed = pd.to_numeric(col.astype("string").str.replace(r"[,₹$€£ ]", "", regex=True), errors="coerce")
