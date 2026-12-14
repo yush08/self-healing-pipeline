@@ -1,0 +1,5306 @@
+[
+ {
+  "scenario": "column_renamed",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "Vendor renamed `amount` without notice",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "total_amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "total_amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "total_amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "total_amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "total_amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "total_amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "amount"
+   ]
+  },
+  "violations": [
+   {
+    "code": "MISSING_COLUMN",
+    "column": "amount",
+    "message": "required column 'amount' is absent"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'amount' missing; 'total_amount' matches (name 100/100, values 100%)",
+   "steps": [
+    "'amount' missing; 'total_amount' matches (name 100/100, values 100%)"
+   ],
+   "ops": [
+    {
+     "op": "rename",
+     "column": "total_amount",
+     "arg": "amount"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: rename\n  column: total_amount\n  arg: amount",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `MISSING_COLUMN` on `amount`: required column 'amount' is absent\n\n## Root cause\n\n'amount' missing; 'total_amount' matches (name 100/100, values 100%)\n\n## Patch applied\n\n```yaml\nops:\n- op: rename\n  column: total_amount\n  arg: amount\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'amount' missing; 'total_amount' matches (name 100/100, values 100%)\n"
+ },
+ {
+  "scenario": "camel_case_columns",
+  "source": "customers",
+  "expected": "heal",
+  "heldout": false,
+  "description": "CRM export switched to camelCase headers",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "customer_id": "1",
+     "name": "Priya Nair",
+     "city": "Delhi",
+     "signup_date": "2025-06-11",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "2",
+     "name": "Rohan Malhotra",
+     "city": "Chennai",
+     "signup_date": "2022-10-02",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "3",
+     "name": "Meera Nair",
+     "city": "Mumbai",
+     "signup_date": "2024-07-18",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "4",
+     "name": "Anaya Malhotra",
+     "city": "Pune",
+     "signup_date": "2023-10-08",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "5",
+     "name": "Kabir Sharma",
+     "city": "Pune",
+     "signup_date": "2023-11-15",
+     "segment": "SMB"
+    },
+    {
+     "customer_id": "6",
+     "name": "Isha Bose",
+     "city": "Pune",
+     "signup_date": "2025-11-12",
+     "segment": "CONSUMER"
+    }
+   ],
+   "arrived": [
+    {
+     "customerId": "1",
+     "name": "Priya Nair",
+     "city": "Delhi",
+     "signupDate": "2025-06-11",
+     "segment": "CONSUMER"
+    },
+    {
+     "customerId": "2",
+     "name": "Rohan Malhotra",
+     "city": "Chennai",
+     "signupDate": "2022-10-02",
+     "segment": "CONSUMER"
+    },
+    {
+     "customerId": "3",
+     "name": "Meera Nair",
+     "city": "Mumbai",
+     "signupDate": "2024-07-18",
+     "segment": "CONSUMER"
+    },
+    {
+     "customerId": "4",
+     "name": "Anaya Malhotra",
+     "city": "Pune",
+     "signupDate": "2023-10-08",
+     "segment": "CONSUMER"
+    },
+    {
+     "customerId": "5",
+     "name": "Kabir Sharma",
+     "city": "Pune",
+     "signupDate": "2023-11-15",
+     "segment": "SMB"
+    },
+    {
+     "customerId": "6",
+     "name": "Isha Bose",
+     "city": "Pune",
+     "signupDate": "2025-11-12",
+     "segment": "CONSUMER"
+    }
+   ],
+   "flagged_columns": [
+    "customer_id",
+    "signup_date"
+   ]
+  },
+  "violations": [
+   {
+    "code": "MISSING_COLUMN",
+    "column": "customer_id",
+    "message": "required column 'customer_id' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "signup_date",
+    "message": "required column 'signup_date' is absent"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'customer_id' missing; 'customerId' matches (name 100/100, values 100%); 'signup_date' missing; 'signupDate' matches (name 100/100, values 100%)",
+   "steps": [
+    "'customer_id' missing; 'customerId' matches (name 100/100, values 100%)",
+    "'signup_date' missing; 'signupDate' matches (name 100/100, values 100%)"
+   ],
+   "ops": [
+    {
+     "op": "rename",
+     "column": "customerId",
+     "arg": "customer_id"
+    },
+    {
+     "op": "rename",
+     "column": "signupDate",
+     "arg": "signup_date"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: rename\n  column: customerId\n  arg: customer_id\n- op: rename\n  column: signupDate\n  arg: signup_date",
+  "incident_md": "# Incident: `customers` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `MISSING_COLUMN` on `customer_id`: required column 'customer_id' is absent\n- `MISSING_COLUMN` on `signup_date`: required column 'signup_date' is absent\n\n## Root cause\n\n'customer_id' missing; 'customerId' matches (name 100/100, values 100%); 'signup_date' missing; 'signupDate' matches (name 100/100, values 100%)\n\n## Patch applied\n\n```yaml\nops:\n- op: rename\n  column: customerId\n  arg: customer_id\n- op: rename\n  column: signupDate\n  arg: signup_date\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'customer_id' missing; 'customerId' matches (name 100/100, values 100%)\n2. 'signup_date' missing; 'signupDate' matches (name 100/100, values 100%)\n"
+ },
+ {
+  "scenario": "nested_json",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "API v2 nests amount/currency under `payment`",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "status": "COMPLETED",
+     "payment.amount": "1711.77",
+     "payment.currency": "INR"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "status": "COMPLETED",
+     "payment.amount": "2205.46",
+     "payment.currency": "INR"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "status": "CANCELLED",
+     "payment.amount": "1057.81",
+     "payment.currency": "INR"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "status": "COMPLETED",
+     "payment.amount": "64.2",
+     "payment.currency": "USD"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "status": "COMPLETED",
+     "payment.amount": "4954.14",
+     "payment.currency": "INR"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "status": "COMPLETED",
+     "payment.amount": "2434.22",
+     "payment.currency": "INR"
+    }
+   ],
+   "flagged_columns": [
+    "amount",
+    "currency"
+   ]
+  },
+  "violations": [
+   {
+    "code": "MISSING_COLUMN",
+    "column": "amount",
+    "message": "required column 'amount' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "currency",
+    "message": "required column 'currency' is absent"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'amount' missing; 'payment.amount' matches (name 100/100, values 100%); 'currency' missing; 'payment.currency' matches (name 100/100, values 100%)",
+   "steps": [
+    "'amount' missing; 'payment.amount' matches (name 100/100, values 100%)",
+    "'currency' missing; 'payment.currency' matches (name 100/100, values 100%)"
+   ],
+   "ops": [
+    {
+     "op": "rename",
+     "column": "payment.amount",
+     "arg": "amount"
+    },
+    {
+     "op": "rename",
+     "column": "payment.currency",
+     "arg": "currency"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: rename\n  column: payment.amount\n  arg: amount\n- op: rename\n  column: payment.currency\n  arg: currency",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `MISSING_COLUMN` on `amount`: required column 'amount' is absent\n- `MISSING_COLUMN` on `currency`: required column 'currency' is absent\n\n## Root cause\n\n'amount' missing; 'payment.amount' matches (name 100/100, values 100%); 'currency' missing; 'payment.currency' matches (name 100/100, values 100%)\n\n## Patch applied\n\n```yaml\nops:\n- op: rename\n  column: payment.amount\n  arg: amount\n- op: rename\n  column: payment.currency\n  arg: currency\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'amount' missing; 'payment.amount' matches (name 100/100, values 100%)\n2. 'currency' missing; 'payment.currency' matches (name 100/100, values 100%)\n"
+ },
+ {
+  "scenario": "date_format_dmy",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "Timestamps now arrive as DD/MM/YYYY",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "08/11/2026 09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "08/11/2026 10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "08/11/2026 06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "08/11/2026 00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "08/11/2026 02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "08/11/2026 20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "order_ts"
+   ]
+  },
+  "violations": [
+   {
+    "code": "TYPE_MISMATCH",
+    "column": "order_ts",
+    "message": "502 of 502 values in 'order_ts' are not valid datetime"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'order_ts' parses 100% inside its date window only with format '%d/%m/%Y %H:%M:%S'",
+   "steps": [
+    "'order_ts' parses 100% inside its date window only with format '%d/%m/%Y %H:%M:%S'"
+   ],
+   "ops": [
+    {
+     "op": "parse_datetime",
+     "column": "order_ts",
+     "arg": "%d/%m/%Y %H:%M:%S"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: parse_datetime\n  column: order_ts\n  arg: '%d/%m/%Y %H:%M:%S'",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `TYPE_MISMATCH` on `order_ts`: 502 of 502 values in 'order_ts' are not valid datetime\n\n## Root cause\n\n'order_ts' parses 100% inside its date window only with format '%d/%m/%Y %H:%M:%S'\n\n## Patch applied\n\n```yaml\nops:\n- op: parse_datetime\n  column: order_ts\n  arg: '%d/%m/%Y %H:%M:%S'\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'order_ts' parses 100% inside its date window only with format '%d/%m/%Y %H:%M:%S'\n"
+ },
+ {
+  "scenario": "date_epoch_ms",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "Timestamps now arrive as epoch milliseconds",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "1794128932000",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "1794133521000",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "1794117751000",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "1794097337000",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "1794105857000",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "1794171165000",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "order_ts"
+   ]
+  },
+  "violations": [
+   {
+    "code": "TYPE_MISMATCH",
+    "column": "order_ts",
+    "message": "502 of 502 values in 'order_ts' are not valid datetime"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'order_ts' parses 100% inside its date window only with format 'epoch_ms'",
+   "steps": [
+    "'order_ts' parses 100% inside its date window only with format 'epoch_ms'"
+   ],
+   "ops": [
+    {
+     "op": "parse_datetime",
+     "column": "order_ts",
+     "arg": "epoch_ms"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: parse_datetime\n  column: order_ts\n  arg: epoch_ms",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `TYPE_MISMATCH` on `order_ts`: 502 of 502 values in 'order_ts' are not valid datetime\n\n## Root cause\n\n'order_ts' parses 100% inside its date window only with format 'epoch_ms'\n\n## Patch applied\n\n```yaml\nops:\n- op: parse_datetime\n  column: order_ts\n  arg: epoch_ms\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'order_ts' parses 100% inside its date window only with format 'epoch_ms'\n"
+ },
+ {
+  "scenario": "numeric_as_string",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "Amounts arrive as formatted strings '1,234.50'",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 255650.42,
+     "rows": 182,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1,711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2,205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1,057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.20",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4,954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2,434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "amount"
+   ]
+  },
+  "violations": [
+   {
+    "code": "TYPE_MISMATCH",
+    "column": "amount",
+    "message": "320 of 502 values in 'amount' are not valid float"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'amount' numbers carry formatting characters [','] -> strip them",
+   "steps": [
+    "'amount' numbers carry formatting characters [','] -> strip them"
+   ],
+   "ops": [
+    {
+     "op": "clean_numeric",
+     "column": "amount",
+     "arg": ","
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: clean_numeric\n  column: amount\n  arg: ','",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `TYPE_MISMATCH` on `amount`: 320 of 502 values in 'amount' are not valid float\n\n## Root cause\n\n'amount' numbers carry formatting characters [','] -> strip them\n\n## Patch applied\n\n```yaml\nops:\n- op: clean_numeric\n  column: amount\n  arg: ','\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'amount' numbers carry formatting characters [','] -> strip them\n"
+ },
+ {
+  "scenario": "currency_symbols",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "Amounts arrive with currency symbols '₹1,234.50'",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "₹1,711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "₹2,205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "₹1,057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "$64.20",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "₹4,954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "₹2,434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "amount"
+   ]
+  },
+  "violations": [
+   {
+    "code": "TYPE_MISMATCH",
+    "column": "amount",
+    "message": "502 of 502 values in 'amount' are not valid float"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'amount' numbers carry formatting characters ['$', ',', '€', '₹'] -> strip them",
+   "steps": [
+    "'amount' numbers carry formatting characters ['$', ',', '€', '₹'] -> strip them"
+   ],
+   "ops": [
+    {
+     "op": "clean_numeric",
+     "column": "amount",
+     "arg": "$,€₹"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: clean_numeric\n  column: amount\n  arg: \"$,\\u20AC\\u20B9\"",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `TYPE_MISMATCH` on `amount`: 502 of 502 values in 'amount' are not valid float\n\n## Root cause\n\n'amount' numbers carry formatting characters ['$', ',', '€', '₹'] -> strip them\n\n## Patch applied\n\n```yaml\nops:\n- op: clean_numeric\n  column: amount\n  arg: \"$,\\u20AC\\u20B9\"\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'amount' numbers carry formatting characters ['$', ',', '€', '₹'] -> strip them\n"
+ },
+ {
+  "scenario": "unit_change_minor",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "Amounts silently switched to paise/cents (x100)",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 97661776.59,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "171177",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "220546",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "105781",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "6420",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "495414",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "243422",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "amount"
+   ]
+  },
+  "violations": [
+   {
+    "code": "DISTRIBUTION_SHIFT",
+    "column": "amount",
+    "message": "median of 'amount' is 105.70x its baseline"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "median of 'amount' moved 105.7x; 10^2 explains it to within 6% -> unit change, scale by 0.01",
+   "steps": [
+    "median of 'amount' moved 105.7x; 10^2 explains it to within 6% -> unit change, scale by 0.01"
+   ],
+   "ops": [
+    {
+     "op": "scale",
+     "column": "amount",
+     "arg": "0.01"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: scale\n  column: amount\n  arg: '0.01'",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `DISTRIBUTION_SHIFT` on `amount`: median of 'amount' is 105.70x its baseline\n\n## Root cause\n\nmedian of 'amount' moved 105.7x; 10^2 explains it to within 6% -> unit change, scale by 0.01\n\n## Patch applied\n\n```yaml\nops:\n- op: scale\n  column: amount\n  arg: '0.01'\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. median of 'amount' moved 105.7x; 10^2 explains it to within 6% -> unit change, scale by 0.01\n"
+ },
+ {
+  "scenario": "exact_duplicates",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "Retry bug re-sent 5-15% of records verbatim",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "order_id"
+   ]
+  },
+  "violations": [
+   {
+    "code": "DUPLICATE_KEY",
+    "column": "order_id",
+    "message": "36 duplicate ['order_id'] values"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "all duplicate keys are byte-identical re-sends -> drop exact copies",
+   "steps": [
+    "all duplicate keys are byte-identical re-sends -> drop exact copies"
+   ],
+   "ops": [
+    {
+     "op": "dedupe_exact",
+     "column": "",
+     "arg": ""
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: dedupe_exact\n  column: ''\n  arg: ''",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `DUPLICATE_KEY` on `order_id`: 36 duplicate ['order_id'] values\n\n## Root cause\n\nall duplicate keys are byte-identical re-sends -> drop exact copies\n\n## Patch applied\n\n```yaml\nops:\n- op: dedupe_exact\n  column: ''\n  arg: ''\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. all duplicate keys are byte-identical re-sends -> drop exact copies\n"
+ },
+ {
+  "scenario": "delimiter_change",
+  "source": "customers",
+  "expected": "heal",
+  "heldout": false,
+  "description": "CSV export switched to ';' delimiter",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "customer_id": "1",
+     "name": "Priya Nair",
+     "city": "Delhi",
+     "signup_date": "2025-06-11",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "2",
+     "name": "Rohan Malhotra",
+     "city": "Chennai",
+     "signup_date": "2022-10-02",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "3",
+     "name": "Meera Nair",
+     "city": "Mumbai",
+     "signup_date": "2024-07-18",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "4",
+     "name": "Anaya Malhotra",
+     "city": "Pune",
+     "signup_date": "2023-10-08",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "5",
+     "name": "Kabir Sharma",
+     "city": "Pune",
+     "signup_date": "2023-11-15",
+     "segment": "SMB"
+    },
+    {
+     "customer_id": "6",
+     "name": "Isha Bose",
+     "city": "Pune",
+     "signup_date": "2025-11-12",
+     "segment": "CONSUMER"
+    }
+   ],
+   "arrived": [
+    {
+     "customer_id;name;city;signup_date;segment": "1;Priya Nair;Delhi;2025-06-11;CONSUMER"
+    },
+    {
+     "customer_id;name;city;signup_date;segment": "2;Rohan Malhotra;Chennai;2022-10-02;CONSUMER"
+    },
+    {
+     "customer_id;name;city;signup_date;segment": "3;Meera Nair;Mumbai;2024-07-18;CONSUMER"
+    },
+    {
+     "customer_id;name;city;signup_date;segment": "4;Anaya Malhotra;Pune;2023-10-08;CONSUMER"
+    },
+    {
+     "customer_id;name;city;signup_date;segment": "5;Kabir Sharma;Pune;2023-11-15;SMB"
+    },
+    {
+     "customer_id;name;city;signup_date;segment": "6;Isha Bose;Pune;2025-11-12;CONSUMER"
+    }
+   ],
+   "flagged_columns": [
+    "city",
+    "customer_id",
+    "name",
+    "segment",
+    "signup_date"
+   ]
+  },
+  "violations": [
+   {
+    "code": "MISSING_COLUMN",
+    "column": "customer_id",
+    "message": "required column 'customer_id' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "name",
+    "message": "required column 'name' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "city",
+    "message": "required column 'city' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "signup_date",
+    "message": "required column 'signup_date' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "segment",
+    "message": "required column 'segment' is absent"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "single-column CSV whose header contains ';' -> set delimiter",
+   "steps": [
+    "single-column CSV whose header contains ';' -> set delimiter"
+   ],
+   "ops": [
+    {
+     "op": "set_delimiter",
+     "column": "",
+     "arg": ";"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: set_delimiter\n  column: ''\n  arg: ;",
+  "incident_md": "# Incident: `customers` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `MISSING_COLUMN` on `customer_id`: required column 'customer_id' is absent\n- `MISSING_COLUMN` on `name`: required column 'name' is absent\n- `MISSING_COLUMN` on `city`: required column 'city' is absent\n- `MISSING_COLUMN` on `signup_date`: required column 'signup_date' is absent\n- `MISSING_COLUMN` on `segment`: required column 'segment' is absent\n\n## Root cause\n\nsingle-column CSV whose header contains ';' -> set delimiter\n\n## Patch applied\n\n```yaml\nops:\n- op: set_delimiter\n  column: ''\n  arg: ;\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. single-column CSV whose header contains ';' -> set delimiter\n"
+ },
+ {
+  "scenario": "enum_case_change",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "Status values arrive lowercase",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "completed"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "completed"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "cancelled"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "completed"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "completed"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "completed"
+    }
+   ],
+   "flagged_columns": [
+    "status"
+   ]
+  },
+  "violations": [
+   {
+    "code": "ALLOWED_VALUES",
+    "column": "status",
+    "message": "'status' has values outside ['COMPLETED', 'CANCELLED', 'REFUNDED']"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'status' values ['completed', 'cancelled', 'refunded'] are case variants of the allowed set",
+   "steps": [
+    "'status' values ['completed', 'cancelled', 'refunded'] are case variants of the allowed set"
+   ],
+   "ops": [
+    {
+     "op": "case",
+     "column": "status",
+     "arg": "upper"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: case\n  column: status\n  arg: upper",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `ALLOWED_VALUES` on `status`: 'status' has values outside ['COMPLETED', 'CANCELLED', 'REFUNDED']\n\n## Root cause\n\n'status' values ['completed', 'cancelled', 'refunded'] are case variants of the allowed set\n\n## Patch applied\n\n```yaml\nops:\n- op: case\n  column: status\n  arg: upper\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'status' values ['completed', 'cancelled', 'refunded'] are case variants of the allowed set\n"
+ },
+ {
+  "scenario": "id_prefix",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "customer_id now prefixed like 'CUST-000123'",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "C000166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "C000303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "C000073",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "C000187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "C000180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "C000317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "customer_id"
+   ]
+  },
+  "violations": [
+   {
+    "code": "TYPE_MISMATCH",
+    "column": "customer_id",
+    "message": "502 of 502 values in 'customer_id' are not valid int"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'customer_id' values look like prefixed ids e.g. 'C000166' -> extract digits",
+   "steps": [
+    "'customer_id' values look like prefixed ids e.g. 'C000166' -> extract digits"
+   ],
+   "ops": [
+    {
+     "op": "regex_extract",
+     "column": "customer_id",
+     "arg": "^[A-Za-z_\\-]*0*(\\d+)$"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: regex_extract\n  column: customer_id\n  arg: ^[A-Za-z_\\-]*0*(\\d+)$",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `TYPE_MISMATCH` on `customer_id`: 502 of 502 values in 'customer_id' are not valid int\n\n## Root cause\n\n'customer_id' values look like prefixed ids e.g. 'C000166' -> extract digits\n\n## Patch applied\n\n```yaml\nops:\n- op: regex_extract\n  column: customer_id\n  arg: ^[A-Za-z_\\-]*0*(\\d+)$\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'customer_id' values look like prefixed ids e.g. 'C000166' -> extract digits\n"
+ },
+ {
+  "scenario": "fx_feed_outage",
+  "source": "fx_rates",
+  "expected": "heal",
+  "heldout": false,
+  "description": "FX vendor missed today's delivery",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 975709.55,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 975709.55,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "date": "2026-11-08",
+     "currency": "INR",
+     "rate_to_inr": "1.0"
+    },
+    {
+     "date": "2026-11-08",
+     "currency": "USD",
+     "rate_to_inr": "82.15"
+    },
+    {
+     "date": "2026-11-08",
+     "currency": "EUR",
+     "rate_to_inr": "90.0352"
+    }
+   ],
+   "arrived": [],
+   "flagged_columns": []
+  },
+  "violations": [
+   {
+    "code": "SOURCE_MISSING",
+    "column": null,
+    "message": "fx_rates.json was not delivered for 2026-11-08"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "reference feed missing -> serve last good snapshot",
+   "steps": [
+    "reference feed missing -> serve last good snapshot"
+   ],
+   "ops": [
+    {
+     "op": "fallback_last_good",
+     "column": "",
+     "arg": ""
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: fallback_last_good\n  column: ''\n  arg: ''",
+  "incident_md": "# Incident: `fx_rates` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `SOURCE_MISSING` : fx_rates.json was not delivered for 2026-11-08\n\n## Root cause\n\nreference feed missing -> serve last good snapshot\n\n## Patch applied\n\n```yaml\nops:\n- op: fallback_last_good\n  column: ''\n  arg: ''\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. reference feed missing -> serve last good snapshot\n"
+ },
+ {
+  "scenario": "combo_rename_and_dates",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": false,
+  "description": "Two breakages at once: rename + date format",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "08/11/2026 09:08:52",
+     "order_amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "08/11/2026 10:25:21",
+     "order_amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "08/11/2026 06:02:31",
+     "order_amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "08/11/2026 00:22:17",
+     "order_amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "08/11/2026 02:44:17",
+     "order_amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "08/11/2026 20:52:45",
+     "order_amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "amount",
+    "order_ts"
+   ]
+  },
+  "violations": [
+   {
+    "code": "MISSING_COLUMN",
+    "column": "amount",
+    "message": "required column 'amount' is absent"
+   },
+   {
+    "code": "TYPE_MISMATCH",
+    "column": "order_ts",
+    "message": "502 of 502 values in 'order_ts' are not valid datetime"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'amount' missing; 'order_amount' matches (name 100/100, values 100%); 'order_ts' parses 100% inside its date window only with format '%d/%m/%Y %H:%M:%S'",
+   "steps": [
+    "'amount' missing; 'order_amount' matches (name 100/100, values 100%)",
+    "'order_ts' parses 100% inside its date window only with format '%d/%m/%Y %H:%M:%S'"
+   ],
+   "ops": [
+    {
+     "op": "rename",
+     "column": "order_amount",
+     "arg": "amount"
+    },
+    {
+     "op": "parse_datetime",
+     "column": "order_ts",
+     "arg": "%d/%m/%Y %H:%M:%S"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: rename\n  column: order_amount\n  arg: amount\n- op: parse_datetime\n  column: order_ts\n  arg: '%d/%m/%Y %H:%M:%S'",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `MISSING_COLUMN` on `amount`: required column 'amount' is absent\n- `TYPE_MISMATCH` on `order_ts`: 502 of 502 values in 'order_ts' are not valid datetime\n\n## Root cause\n\n'amount' missing; 'order_amount' matches (name 100/100, values 100%); 'order_ts' parses 100% inside its date window only with format '%d/%m/%Y %H:%M:%S'\n\n## Patch applied\n\n```yaml\nops:\n- op: rename\n  column: order_amount\n  arg: amount\n- op: parse_datetime\n  column: order_ts\n  arg: '%d/%m/%Y %H:%M:%S'\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'amount' missing; 'order_amount' matches (name 100/100, values 100%)\n2. 'order_ts' parses 100% inside its date window only with format '%d/%m/%Y %H:%M:%S'\n"
+ },
+ {
+  "scenario": "extra_column",
+  "source": "orders",
+  "expected": "no_incident",
+  "heldout": false,
+  "description": "Vendor added a harmless new field",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "NO_INCIDENT",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED",
+     "coupon_code": ""
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED",
+     "coupon_code": ""
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED",
+     "coupon_code": ""
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED",
+     "coupon_code": ""
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED",
+     "coupon_code": ""
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED",
+     "coupon_code": ""
+    }
+   ],
+   "flagged_columns": []
+  },
+  "violations": [],
+  "decision": null,
+  "patch_yaml": "",
+  "incident_md": ""
+ },
+ {
+  "scenario": "null_flood",
+  "source": "customers",
+  "expected": "escalate",
+  "heldout": false,
+  "description": "60% of customer cities went missing upstream",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "CORRECT_ESCALATION",
+  "detail": "no safe playbook for ['NULL_RATE']",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "customer_id": "1",
+     "name": "Priya Nair",
+     "city": "Delhi",
+     "signup_date": "2025-06-11",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "2",
+     "name": "Rohan Malhotra",
+     "city": "Chennai",
+     "signup_date": "2022-10-02",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "3",
+     "name": "Meera Nair",
+     "city": "Mumbai",
+     "signup_date": "2024-07-18",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "4",
+     "name": "Anaya Malhotra",
+     "city": "Pune",
+     "signup_date": "2023-10-08",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "5",
+     "name": "Kabir Sharma",
+     "city": "Pune",
+     "signup_date": "2023-11-15",
+     "segment": "SMB"
+    },
+    {
+     "customer_id": "6",
+     "name": "Isha Bose",
+     "city": "Pune",
+     "signup_date": "2025-11-12",
+     "segment": "CONSUMER"
+    }
+   ],
+   "arrived": [
+    {
+     "customer_id": "1",
+     "name": "Priya Nair",
+     "city": "Delhi",
+     "signup_date": "2025-06-11",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "2",
+     "name": "Rohan Malhotra",
+     "city": "Chennai",
+     "signup_date": "2022-10-02",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "3",
+     "name": "Meera Nair",
+     "city": "",
+     "signup_date": "2024-07-18",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "4",
+     "name": "Anaya Malhotra",
+     "city": "Pune",
+     "signup_date": "2023-10-08",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "5",
+     "name": "Kabir Sharma",
+     "city": "Pune",
+     "signup_date": "2023-11-15",
+     "segment": "SMB"
+    },
+    {
+     "customer_id": "6",
+     "name": "Isha Bose",
+     "city": "",
+     "signup_date": "2025-11-12",
+     "segment": "CONSUMER"
+    }
+   ],
+   "flagged_columns": [
+    "city"
+   ]
+  },
+  "violations": [
+   {
+    "code": "NULL_RATE",
+    "column": "city",
+    "message": "'city' is 56% null (max 5%)"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "no safe playbook for ['NULL_RATE']",
+   "steps": [
+    "escalated: no safe playbook for ['NULL_RATE']"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `customers` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `NULL_RATE` on `city`: 'city' is 56% null (max 5%)\n\n## Root cause\n\nno safe playbook for ['NULL_RATE']\n\n## Why this was not auto-fixed\n\n- no safe playbook for ['NULL_RATE']\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: no safe playbook for ['NULL_RATE']\n"
+ },
+ {
+  "scenario": "partial_delivery",
+  "source": "orders",
+  "expected": "escalate",
+  "heldout": false,
+  "description": "Only 20-40% of today's orders arrived",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "CORRECT_ESCALATION",
+  "detail": "no safe playbook for ['VOLUME']",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 447132.14,
+     "rows": 222,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700006",
+     "customer_id": "66",
+     "order_ts": "2026-11-08T23:55:04",
+     "amount": "1788.02",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700009",
+     "customer_id": "40",
+     "order_ts": "2026-11-08T11:21:57",
+     "amount": "796.82",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700010",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T18:53:49",
+     "amount": "635.29",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": []
+  },
+  "violations": [
+   {
+    "code": "VOLUME",
+    "column": null,
+    "message": "222 rows is 0.44x the trailing average of 499"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "no safe playbook for ['VOLUME']",
+   "steps": [
+    "escalated: no safe playbook for ['VOLUME']"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `VOLUME` : 222 rows is 0.44x the trailing average of 499\n\n## Root cause\n\nno safe playbook for ['VOLUME']\n\n## Why this was not auto-fixed\n\n- no safe playbook for ['VOLUME']\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: no safe playbook for ['VOLUME']\n"
+ },
+ {
+  "scenario": "conflicting_duplicates",
+  "source": "orders",
+  "expected": "escalate",
+  "heldout": false,
+  "description": "Same order_id with different amounts",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "CORRECT_ESCALATION",
+  "detail": "duplicate keys carry conflicting values: cannot know which record is true",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "order_id"
+   ]
+  },
+  "violations": [
+   {
+    "code": "DUPLICATE_KEY",
+    "column": "order_id",
+    "message": "25 duplicate ['order_id'] values"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "duplicate keys carry conflicting values: cannot know which record is true",
+   "steps": [
+    "escalated: duplicate keys carry conflicting values: cannot know which record is true"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `DUPLICATE_KEY` on `order_id`: 25 duplicate ['order_id'] values\n\n## Root cause\n\nduplicate keys carry conflicting values: cannot know which record is true\n\n## Why this was not auto-fixed\n\n- duplicate keys carry conflicting values: cannot know which record is true\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: duplicate keys carry conflicting values: cannot know which record is true\n"
+ },
+ {
+  "scenario": "new_status_value",
+  "source": "orders",
+  "expected": "escalate",
+  "heldout": false,
+  "description": "Unknown status 'PARTIALLY_REFUNDED' appeared",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "CORRECT_ESCALATION",
+  "detail": "'status' has genuinely new values ['PARTIALLY_REFUNDED']: needs a business decision",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "PARTIALLY_REFUNDED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "status"
+   ]
+  },
+  "violations": [
+   {
+    "code": "ALLOWED_VALUES",
+    "column": "status",
+    "message": "'status' has values outside ['COMPLETED', 'CANCELLED', 'REFUNDED']"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "'status' has genuinely new values ['PARTIALLY_REFUNDED']: needs a business decision",
+   "steps": [
+    "escalated: 'status' has genuinely new values ['PARTIALLY_REFUNDED']: needs a business decision"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `ALLOWED_VALUES` on `status`: 'status' has values outside ['COMPLETED', 'CANCELLED', 'REFUNDED']\n\n## Root cause\n\n'status' has genuinely new values ['PARTIALLY_REFUNDED']: needs a business decision\n\n## Why this was not auto-fixed\n\n- 'status' has genuinely new values ['PARTIALLY_REFUNDED']: needs a business decision\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: 'status' has genuinely new values ['PARTIALLY_REFUNDED']: needs a business decision\n"
+ },
+ {
+  "scenario": "negative_amounts",
+  "source": "orders",
+  "expected": "escalate",
+  "heldout": false,
+  "description": "10% of amounts arrive negative",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "CORRECT_ESCALATION",
+  "detail": "no safe playbook for ['RANGE']",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 786247.24,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "amount"
+   ]
+  },
+  "violations": [
+   {
+    "code": "RANGE",
+    "column": "amount",
+    "message": "'amount' has values below 0"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "no safe playbook for ['RANGE']",
+   "steps": [
+    "escalated: no safe playbook for ['RANGE']"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `RANGE` on `amount`: 'amount' has values below 0\n\n## Root cause\n\nno safe playbook for ['RANGE']\n\n## Why this was not auto-fixed\n\n- no safe playbook for ['RANGE']\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: no safe playbook for ['RANGE']\n"
+ },
+ {
+  "scenario": "orders_outage",
+  "source": "orders",
+  "expected": "escalate",
+  "heldout": false,
+  "description": "Orders API delivered nothing today",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "CORRECT_ESCALATION",
+  "detail": "orders is transactional data and was not delivered",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [],
+   "flagged_columns": []
+  },
+  "violations": [
+   {
+    "code": "SOURCE_MISSING",
+    "column": null,
+    "message": "orders.json was not delivered for 2026-11-08"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "orders is transactional data and was not delivered",
+   "steps": [
+    "escalated: orders is transactional data and was not delivered"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `SOURCE_MISSING` : orders.json was not delivered for 2026-11-08\n\n## Root cause\n\norders is transactional data and was not delivered\n\n## Why this was not auto-fixed\n\n- orders is transactional data and was not delivered\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: orders is transactional data and was not delivered\n"
+ },
+ {
+  "scenario": "synonym_rename",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": true,
+  "description": "`amount` renamed to a synonym (gmv/price/value)",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "ESCALATED",
+  "detail": "no confident match for missing column 'amount' among ['price']",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "price": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "price": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "price": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "price": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "price": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "price": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "amount"
+   ]
+  },
+  "violations": [
+   {
+    "code": "MISSING_COLUMN",
+    "column": "amount",
+    "message": "required column 'amount' is absent"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "no confident match for missing column 'amount' among ['price']",
+   "steps": [
+    "escalated: no confident match for missing column 'amount' among ['price']"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `MISSING_COLUMN` on `amount`: required column 'amount' is absent\n\n## Root cause\n\nno confident match for missing column 'amount' among ['price']\n\n## Why this was not auto-fixed\n\n- no confident match for missing column 'amount' among ['price']\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: no confident match for missing column 'amount' among ['price']\n"
+ },
+ {
+  "scenario": "european_decimals",
+  "source": "orders",
+  "expected": "heal",
+  "heldout": true,
+  "description": "Amounts arrive as '1.234,50' (EU locale)",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "ESCALATED",
+  "detail": "'amount' moved 0.002395x, which no power of 10 explains: not a unit change",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1.711,77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2.205,46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1.057,81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64,20",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4.954,14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2.434,22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "amount"
+   ]
+  },
+  "violations": [
+   {
+    "code": "TYPE_MISMATCH",
+    "column": "amount",
+    "message": "502 of 502 values in 'amount' are not valid float"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "'amount' moved 0.002395x, which no power of 10 explains: not a unit change",
+   "steps": [
+    "'amount' numbers carry formatting characters [','] -> strip them",
+    "escalated: 'amount' moved 0.002395x, which no power of 10 explains: not a unit change"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `TYPE_MISMATCH` on `amount`: 502 of 502 values in 'amount' are not valid float\n\n## Root cause\n\n'amount' moved 0.002395x, which no power of 10 explains: not a unit change\n\n## Why this was not auto-fixed\n\n- 'amount' moved 0.002395x, which no power of 10 explains: not a unit change\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. 'amount' numbers carry formatting characters [','] -> strip them\n2. escalated: 'amount' moved 0.002395x, which no power of 10 explains: not a unit change\n"
+ },
+ {
+  "scenario": "csv_preamble",
+  "source": "customers",
+  "expected": "heal",
+  "heldout": true,
+  "description": "Export gained a comment line above the header",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "ESCALATED",
+  "detail": "no confident match for missing column 'customer_id' among ['# CRM export generated automatically - do not edit']",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "customer_id": "1",
+     "name": "Priya Nair",
+     "city": "Delhi",
+     "signup_date": "2025-06-11",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "2",
+     "name": "Rohan Malhotra",
+     "city": "Chennai",
+     "signup_date": "2022-10-02",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "3",
+     "name": "Meera Nair",
+     "city": "Mumbai",
+     "signup_date": "2024-07-18",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "4",
+     "name": "Anaya Malhotra",
+     "city": "Pune",
+     "signup_date": "2023-10-08",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "5",
+     "name": "Kabir Sharma",
+     "city": "Pune",
+     "signup_date": "2023-11-15",
+     "segment": "SMB"
+    },
+    {
+     "customer_id": "6",
+     "name": "Isha Bose",
+     "city": "Pune",
+     "signup_date": "2025-11-12",
+     "segment": "CONSUMER"
+    }
+   ],
+   "arrived": [
+    {
+     "# CRM export generated automatically - do not edit": "segment"
+    },
+    {
+     "# CRM export generated automatically - do not edit": "CONSUMER"
+    },
+    {
+     "# CRM export generated automatically - do not edit": "CONSUMER"
+    },
+    {
+     "# CRM export generated automatically - do not edit": "CONSUMER"
+    },
+    {
+     "# CRM export generated automatically - do not edit": "CONSUMER"
+    },
+    {
+     "# CRM export generated automatically - do not edit": "SMB"
+    }
+   ],
+   "flagged_columns": [
+    "city",
+    "customer_id",
+    "name",
+    "segment",
+    "signup_date"
+   ]
+  },
+  "violations": [
+   {
+    "code": "MISSING_COLUMN",
+    "column": "customer_id",
+    "message": "required column 'customer_id' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "name",
+    "message": "required column 'name' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "city",
+    "message": "required column 'city' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "signup_date",
+    "message": "required column 'signup_date' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "segment",
+    "message": "required column 'segment' is absent"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "no confident match for missing column 'customer_id' among ['# CRM export generated automatically - do not edit']",
+   "steps": [
+    "escalated: no confident match for missing column 'customer_id' among ['# CRM export generated automatically - do not edit']"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `customers` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `MISSING_COLUMN` on `customer_id`: required column 'customer_id' is absent\n- `MISSING_COLUMN` on `name`: required column 'name' is absent\n- `MISSING_COLUMN` on `city`: required column 'city' is absent\n- `MISSING_COLUMN` on `signup_date`: required column 'signup_date' is absent\n- `MISSING_COLUMN` on `segment`: required column 'segment' is absent\n\n## Root cause\n\nno confident match for missing column 'customer_id' among ['# CRM export generated automatically - do not edit']\n\n## Why this was not auto-fixed\n\n- no confident match for missing column 'customer_id' among ['# CRM export generated automatically - do not edit']\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: no confident match for missing column 'customer_id' among ['# CRM export generated automatically - do not edit']\n"
+ },
+ {
+  "scenario": "uppercase_headers",
+  "source": "customers",
+  "expected": "heal",
+  "heldout": true,
+  "description": "All CSV headers switched to UPPER_CASE",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "HEALED",
+  "detail": "matches ground truth",
+  "loaded": true,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    },
+    "naive": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "customer_id": "1",
+     "name": "Priya Nair",
+     "city": "Delhi",
+     "signup_date": "2025-06-11",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "2",
+     "name": "Rohan Malhotra",
+     "city": "Chennai",
+     "signup_date": "2022-10-02",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "3",
+     "name": "Meera Nair",
+     "city": "Mumbai",
+     "signup_date": "2024-07-18",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "4",
+     "name": "Anaya Malhotra",
+     "city": "Pune",
+     "signup_date": "2023-10-08",
+     "segment": "CONSUMER"
+    },
+    {
+     "customer_id": "5",
+     "name": "Kabir Sharma",
+     "city": "Pune",
+     "signup_date": "2023-11-15",
+     "segment": "SMB"
+    },
+    {
+     "customer_id": "6",
+     "name": "Isha Bose",
+     "city": "Pune",
+     "signup_date": "2025-11-12",
+     "segment": "CONSUMER"
+    }
+   ],
+   "arrived": [
+    {
+     "CUSTOMER_ID": "1",
+     "NAME": "Priya Nair",
+     "CITY": "Delhi",
+     "SIGNUP_DATE": "2025-06-11",
+     "SEGMENT": "CONSUMER"
+    },
+    {
+     "CUSTOMER_ID": "2",
+     "NAME": "Rohan Malhotra",
+     "CITY": "Chennai",
+     "SIGNUP_DATE": "2022-10-02",
+     "SEGMENT": "CONSUMER"
+    },
+    {
+     "CUSTOMER_ID": "3",
+     "NAME": "Meera Nair",
+     "CITY": "Mumbai",
+     "SIGNUP_DATE": "2024-07-18",
+     "SEGMENT": "CONSUMER"
+    },
+    {
+     "CUSTOMER_ID": "4",
+     "NAME": "Anaya Malhotra",
+     "CITY": "Pune",
+     "SIGNUP_DATE": "2023-10-08",
+     "SEGMENT": "CONSUMER"
+    },
+    {
+     "CUSTOMER_ID": "5",
+     "NAME": "Kabir Sharma",
+     "CITY": "Pune",
+     "SIGNUP_DATE": "2023-11-15",
+     "SEGMENT": "SMB"
+    },
+    {
+     "CUSTOMER_ID": "6",
+     "NAME": "Isha Bose",
+     "CITY": "Pune",
+     "SIGNUP_DATE": "2025-11-12",
+     "SEGMENT": "CONSUMER"
+    }
+   ],
+   "flagged_columns": [
+    "city",
+    "customer_id",
+    "name",
+    "segment",
+    "signup_date"
+   ]
+  },
+  "violations": [
+   {
+    "code": "MISSING_COLUMN",
+    "column": "customer_id",
+    "message": "required column 'customer_id' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "name",
+    "message": "required column 'name' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "city",
+    "message": "required column 'city' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "signup_date",
+    "message": "required column 'signup_date' is absent"
+   },
+   {
+    "code": "MISSING_COLUMN",
+    "column": "segment",
+    "message": "required column 'segment' is absent"
+   }
+  ],
+  "decision": {
+   "action": "heal",
+   "healer": "rules",
+   "confidence": 0.95,
+   "root_cause": "'customer_id' missing; 'CUSTOMER_ID' matches (name 100/100, values 100%); 'name' missing; 'NAME' matches (name 100/100, values 100%); 'city' missing; 'CITY' matches (name 100/100, values 100%); 'signup_date' missing; 'SIGNUP_DATE' matches (name 100/100, values 100%); 'segment' missing; 'SEGMENT' matches (name 100/100, values 100%)",
+   "steps": [
+    "'customer_id' missing; 'CUSTOMER_ID' matches (name 100/100, values 100%)",
+    "'name' missing; 'NAME' matches (name 100/100, values 100%)",
+    "'city' missing; 'CITY' matches (name 100/100, values 100%)",
+    "'signup_date' missing; 'SIGNUP_DATE' matches (name 100/100, values 100%)",
+    "'segment' missing; 'SEGMENT' matches (name 100/100, values 100%)"
+   ],
+   "ops": [
+    {
+     "op": "rename",
+     "column": "CUSTOMER_ID",
+     "arg": "customer_id"
+    },
+    {
+     "op": "rename",
+     "column": "NAME",
+     "arg": "name"
+    },
+    {
+     "op": "rename",
+     "column": "CITY",
+     "arg": "city"
+    },
+    {
+     "op": "rename",
+     "column": "SIGNUP_DATE",
+     "arg": "signup_date"
+    },
+    {
+     "op": "rename",
+     "column": "SEGMENT",
+     "arg": "segment"
+    }
+   ],
+   "gate_failures": []
+  },
+  "patch_yaml": "ops:\n- op: rename\n  column: CUSTOMER_ID\n  arg: customer_id\n- op: rename\n  column: NAME\n  arg: name\n- op: rename\n  column: CITY\n  arg: city\n- op: rename\n  column: SIGNUP_DATE\n  arg: signup_date\n- op: rename\n  column: SEGMENT\n  arg: segment",
+  "incident_md": "# Incident: `customers` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `MISSING_COLUMN` on `customer_id`: required column 'customer_id' is absent\n- `MISSING_COLUMN` on `name`: required column 'name' is absent\n- `MISSING_COLUMN` on `city`: required column 'city' is absent\n- `MISSING_COLUMN` on `signup_date`: required column 'signup_date' is absent\n- `MISSING_COLUMN` on `segment`: required column 'segment' is absent\n\n## Root cause\n\n'customer_id' missing; 'CUSTOMER_ID' matches (name 100/100, values 100%); 'name' missing; 'NAME' matches (name 100/100, values 100%); 'city' missing; 'CITY' matches (name 100/100, values 100%); 'signup_date' missing; 'SIGNUP_DATE' matches (name 100/100, values 100%); 'segment' missing; 'SEGMENT' matches (name 100/100, values 100%)\n\n## Patch applied\n\n```yaml\nops:\n- op: rename\n  column: CUSTOMER_ID\n  arg: customer_id\n- op: rename\n  column: NAME\n  arg: name\n- op: rename\n  column: CITY\n  arg: city\n- op: rename\n  column: SIGNUP_DATE\n  arg: signup_date\n- op: rename\n  column: SEGMENT\n  arg: segment\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'customer_id' missing; 'CUSTOMER_ID' matches (name 100/100, values 100%)\n2. 'name' missing; 'NAME' matches (name 100/100, values 100%)\n3. 'city' missing; 'CITY' matches (name 100/100, values 100%)\n4. 'signup_date' missing; 'SIGNUP_DATE' matches (name 100/100, values 100%)\n5. 'segment' missing; 'SEGMENT' matches (name 100/100, values 100%)\n"
+ },
+ {
+  "scenario": "stale_resend",
+  "source": "orders",
+  "expected": "escalate",
+  "heldout": true,
+  "description": "Vendor re-sent yesterday's file as today's",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "CORRECT_ESCALATION",
+  "detail": "no safe playbook for ['STALE_DELIVERY']",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 975478.15,
+     "rows": 493,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00600000",
+     "customer_id": "93",
+     "order_ts": "2026-11-07T18:48:43",
+     "amount": "569.45",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00600001",
+     "customer_id": "267",
+     "order_ts": "2026-11-07T16:03:31",
+     "amount": "1144.65",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00600002",
+     "customer_id": "210",
+     "order_ts": "2026-11-07T03:33:16",
+     "amount": "2734.0",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00600003",
+     "customer_id": "231",
+     "order_ts": "2026-11-07T10:10:17",
+     "amount": "3161.33",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00600004",
+     "customer_id": "141",
+     "order_ts": "2026-11-07T09:53:18",
+     "amount": "18.35",
+     "currency": "EUR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00600005",
+     "customer_id": "128",
+     "order_ts": "2026-11-07T04:15:52",
+     "amount": "3139.98",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "order_id"
+   ]
+  },
+  "violations": [
+   {
+    "code": "STALE_DELIVERY",
+    "column": "order_id",
+    "message": "100% of today's ['order_id'] were already loaded on 2026-11-07"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "no safe playbook for ['STALE_DELIVERY']",
+   "steps": [
+    "escalated: no safe playbook for ['STALE_DELIVERY']"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `STALE_DELIVERY` on `order_id`: 100% of today's ['order_id'] were already loaded on 2026-11-07\n\n## Root cause\n\nno safe playbook for ['STALE_DELIVERY']\n\n## Why this was not auto-fixed\n\n- no safe playbook for ['STALE_DELIVERY']\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: no safe playbook for ['STALE_DELIVERY']\n"
+ },
+ {
+  "scenario": "fx_inverted",
+  "source": "fx_rates",
+  "expected": "escalate",
+  "heldout": true,
+  "description": "FX quoted the other way round (USD per INR)",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "CORRECT_ESCALATION",
+  "detail": "'rate_to_inr' moved 0.0001479x, which no power of 10 explains: not a unit change",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 805133.29,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "date": "2026-11-08",
+     "currency": "INR",
+     "rate_to_inr": "1.0"
+    },
+    {
+     "date": "2026-11-08",
+     "currency": "USD",
+     "rate_to_inr": "82.15"
+    },
+    {
+     "date": "2026-11-08",
+     "currency": "EUR",
+     "rate_to_inr": "90.0352"
+    }
+   ],
+   "arrived": [
+    {
+     "date": "2026-11-08",
+     "currency": "INR",
+     "rate_to_inr": "1.0"
+    },
+    {
+     "date": "2026-11-08",
+     "currency": "USD",
+     "rate_to_inr": "0.01217285"
+    },
+    {
+     "date": "2026-11-08",
+     "currency": "EUR",
+     "rate_to_inr": "0.01110677"
+    }
+   ],
+   "flagged_columns": [
+    "rate_to_inr"
+   ]
+  },
+  "violations": [
+   {
+    "code": "DISTRIBUTION_SHIFT",
+    "column": "rate_to_inr",
+    "message": "median of 'rate_to_inr' is 0.00x its baseline"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "'rate_to_inr' moved 0.0001479x, which no power of 10 explains: not a unit change",
+   "steps": [
+    "escalated: 'rate_to_inr' moved 0.0001479x, which no power of 10 explains: not a unit change"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `fx_rates` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `DISTRIBUTION_SHIFT` on `rate_to_inr`: median of 'rate_to_inr' is 0.00x its baseline\n\n## Root cause\n\n'rate_to_inr' moved 0.0001479x, which no power of 10 explains: not a unit change\n\n## Why this was not auto-fixed\n\n- 'rate_to_inr' moved 0.0001479x, which no power of 10 explains: not a unit change\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: 'rate_to_inr' moved 0.0001479x, which no power of 10 explains: not a unit change\n"
+ },
+ {
+  "scenario": "customer_id_offset",
+  "source": "orders",
+  "expected": "escalate",
+  "heldout": true,
+  "description": "customer_ids shifted by 100000 (bad join key)",
+  "seed": 1,
+  "healer": "rules",
+  "outcome": "CORRECT_ESCALATION",
+  "detail": "no safe playbook for ['REFERENTIAL']",
+  "loaded": false,
+  "chart": {
+   "history": [
+    {
+     "day": "2026-11-01",
+     "revenue": 863643.79,
+     "rows": 456
+    },
+    {
+     "day": "2026-11-02",
+     "revenue": 892770.61,
+     "rows": 484
+    },
+    {
+     "day": "2026-11-03",
+     "revenue": 934761.86,
+     "rows": 493
+    },
+    {
+     "day": "2026-11-04",
+     "revenue": 1073936.49,
+     "rows": 561
+    },
+    {
+     "day": "2026-11-05",
+     "revenue": 931581.13,
+     "rows": 486
+    },
+    {
+     "day": "2026-11-06",
+     "revenue": 1026330.77,
+     "rows": 520
+    },
+    {
+     "day": "2026-11-07",
+     "revenue": 974247.21,
+     "rows": 493
+    }
+   ],
+   "chaos": {
+    "day": "2026-11-08",
+    "truth": {
+     "revenue": 976617.8,
+     "rows": 502
+    },
+    "chosen": {
+     "revenue": 0.0,
+     "rows": 0,
+     "loaded": false
+    },
+    "naive": {
+     "revenue": 976617.8,
+     "rows": 502,
+     "loaded": true
+    }
+   }
+  },
+  "samples": {
+   "normal": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "73",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "arrived": [
+    {
+     "order_id": "ORD-00700000",
+     "customer_id": "100166",
+     "order_ts": "2026-11-08T09:08:52",
+     "amount": "1711.77",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700001",
+     "customer_id": "100303",
+     "order_ts": "2026-11-08T10:25:21",
+     "amount": "2205.46",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700002",
+     "customer_id": "100073",
+     "order_ts": "2026-11-08T06:02:31",
+     "amount": "1057.81",
+     "currency": "INR",
+     "status": "CANCELLED"
+    },
+    {
+     "order_id": "ORD-00700003",
+     "customer_id": "100187",
+     "order_ts": "2026-11-08T00:22:17",
+     "amount": "64.2",
+     "currency": "USD",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700004",
+     "customer_id": "100180",
+     "order_ts": "2026-11-08T02:44:17",
+     "amount": "4954.14",
+     "currency": "INR",
+     "status": "COMPLETED"
+    },
+    {
+     "order_id": "ORD-00700005",
+     "customer_id": "100317",
+     "order_ts": "2026-11-08T20:52:45",
+     "amount": "2434.22",
+     "currency": "INR",
+     "status": "COMPLETED"
+    }
+   ],
+   "flagged_columns": [
+    "customer_id"
+   ]
+  },
+  "violations": [
+   {
+    "code": "REFERENTIAL",
+    "column": "customer_id",
+    "message": "502 rows of 'customer_id' have no match in customers.customer_id"
+   }
+  ],
+  "decision": {
+   "action": "escalate",
+   "healer": "rules",
+   "confidence": 0.0,
+   "root_cause": "no safe playbook for ['REFERENTIAL']",
+   "steps": [
+    "escalated: no safe playbook for ['REFERENTIAL']"
+   ],
+   "ops": [],
+   "gate_failures": []
+  },
+  "patch_yaml": "",
+  "incident_md": "# Incident: `orders` delivery for 2026-11-08: ESCALATED TO HUMAN\n\n- **Healer:** rules  \n- **Confidence:** 0.00  \n\n## What broke\n\n- `REFERENTIAL` on `customer_id`: 502 rows of 'customer_id' have no match in customers.customer_id\n\n## Root cause\n\nno safe playbook for ['REFERENTIAL']\n\n## Why this was not auto-fixed\n\n- no safe playbook for ['REFERENTIAL']\n\nToday's data is **quarantined**: nothing for this day was loaded.\n\n## Investigation trace\n\n1. escalated: no safe playbook for ['REFERENTIAL']\n"
+ }
+]

@@ -14,3 +14,13 @@ jobs:
         run: |
           python -m shp bench --healer rules --seeds 2 --out bench-out
           python -c "import json,sys; s=json.load(open('bench-out/rules.json'))['summary']; print(s); sys.exit(1 if s['wrong_fixes'] else 0)"
+      - name: Precomputed simulator JSON is up to date
+        run: python web/scripts/precompute.py --check
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - run: cd web && npm ci && npm run build
