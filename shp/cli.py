@@ -16,8 +16,7 @@ from pathlib import Path
 from . import bench
 from .chaos import BY_NAME, SCENARIOS
 from .generator import rng, write_landing
-from .pipeline import Workspace, run_day, snapshot
-from .report import render_incident
+from .pipeline import run_day, snapshot
 
 
 def make_healer(name: str, llm: str = "ollama"):

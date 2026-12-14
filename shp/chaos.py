@@ -9,7 +9,7 @@ import csv
 import io
 import json
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -229,7 +229,6 @@ def _uppercase_headers(rows, r):
 
 
 def _stale_resend(folder: Path, r: np.random.Generator) -> None:
-    from datetime import date, timedelta
     day = date.fromisoformat(folder.name) - timedelta(days=1)
     prev = folder.parent / day.isoformat() / "orders.json"
     (folder / "orders.json").write_text(prev.read_text(encoding="utf-8"), encoding="utf-8")

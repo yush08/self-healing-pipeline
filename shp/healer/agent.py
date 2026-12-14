@@ -98,7 +98,7 @@ class AgentHealer(Healer):
     # -- tools -------------------------------------------------------------------------------
     def _run_tool(self, incident, name: str, args: dict) -> str:
         res = incident.result
-        current = apply_ops(res.raw, [o for o in res.ops]) if res.raw is not None else None
+        current = apply_ops(res.raw, res.ops) if res.raw is not None else None
         if name == "inspect_raw":
             if current is None:
                 return "No data was delivered for this source today."
@@ -177,7 +177,6 @@ class AgentHealer(Healer):
             if not calls:
                 if response.stop_reason in ("end_turn", "max_tokens"):
                     messages.append({"role": "user", "content": "Finish by calling submit_decision."})
-                    continue
                 continue
 
             results = []

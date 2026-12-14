@@ -54,7 +54,6 @@ class RuleHealer(Healer):
     # each playbook either returns exactly one new op or raises Escalate --------------------
     def _fix(self, incident, result, ops, errs, steps) -> Op:
         codes = {v.code for v in errs}
-        v = errs[0]
         contract = incident.contract
 
         if "SOURCE_MISSING" in codes:
@@ -73,7 +72,7 @@ class RuleHealer(Healer):
             missing = next(x for x in errs if x.code == "MISSING_COLUMN")
             return self._match_column(incident, result, ops, missing.column, steps)
 
-        if v.code == "TYPE_MISMATCH" or "TYPE_MISMATCH" in codes:
+        if "TYPE_MISMATCH" in codes:
             v = next(x for x in errs if x.code == "TYPE_MISMATCH")
             spec = contract.columns[v.column]
             if spec["type"] in ("date", "datetime"):
