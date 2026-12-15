@@ -34,6 +34,21 @@ export interface SimResult {
   incident_md: string;
 }
 
+export interface UploadResult {
+  outcome: "CLEAN" | "HEALED" | "ESCALATED";
+  source: string;
+  rows: number;
+  columns: string[];
+  before: Record<string, string>[];
+  after: Record<string, string>[];
+  violations: { code: string; column: string | null; message: string }[];
+  decision: SimResult["decision"];
+  gate: null | { passed: boolean; reasons: string[] };
+  patch_yaml: string;
+  incident_md: string;
+  cleaned_csv: string;
+}
+
 export type EngineStage = "idle" | "runtime" | "packages" | "history" | "ready" | "error";
 export interface EngineStatus {
   stage: EngineStage;

@@ -1,12 +1,12 @@
 // Singleton Pyodide-worker client. The worker starts booting as soon as this module is first
 // imported (i.e. on any page), so Python is usually ready by the time the visitor runs something.
 import { useEffect, useState } from "react";
-import type { EngineStatus, SimResult } from "../lib/types";
+import type { EngineStatus, SimResult, UploadResult } from "../lib/types";
 
 let worker: Worker | null = null;
 let status: EngineStatus = { stage: "idle", pct: 0, text: "Python engine: not started" };
 const listeners = new Set<(s: EngineStatus) => void>();
-const pending = new Map<number, { resolve: (r: SimResult) => void; reject: (e: Error) => void }>();
+const pending = new Map<number, { resolve: (r: any) => void; reject: (e: Error) => void }>();
 let nextId = 1;
 
 function emit() {
@@ -26,7 +26,7 @@ function ensureWorker() {
       (window as unknown as { __engineReady?: boolean }).__engineReady = true; // test hook
       emit();
     } else if (m.type === "result") {
-      pending.get(m.id)?.resolve(m.data as SimResult);
+      pending.get(m.id)?.resolve(m.data);
       pending.delete(m.id);
     } else if (m.type === "error") {
       if (m.id != null) {
@@ -48,14 +48,29 @@ export function startEngine() {
   ensureWorker();
 }
 
-export function runLive(scenario: string, seed: number, healer: string): Promise<SimResult> {
+function call<T>(message: Record<string, unknown>): Promise<T> {
   const w = ensureWorker();
   const id = nextId++;
-  return new Promise<SimResult>((resolve, reject) => {
+  return new Promise<T>((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    w.postMessage({ type: "run", id, scenario, seed, healer });
+    w.postMessage({ ...message, id });
   });
 }
+
+export function runLive(scenario: string, seed: number, healer: string): Promise<SimResult> {
+  return call<SimResult>({ type: "run", scenario, seed, healer });
+}
+
+export function inferContract(csv: string, kind: string): Promise<string> {
+  return call<string>({ type: "infer", csv, kind });
+}
+
+export function checkUpload(csv: string, contract: string, healer: string): Promise<UploadResult> {
+  return call<UploadResult>({ type: "check", csv, contract, healer });
+}
+
+// test hook (used by the e2e / large-file checks), alongside window.__engineReady
+(window as unknown as { __engine?: unknown }).__engine = { runLive, inferContract, checkUpload };
 
 export function useEngine(): EngineStatus {
   const [s, setS] = useState(status);

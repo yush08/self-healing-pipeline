@@ -9,6 +9,7 @@ export const compactInr = (n: number) => {
 type Tone = "ok" | "bad" | "warn";
 export const OUTCOME: Record<string, { label: string; tone: Tone; note: string }> = {
   HEALED: { label: "Healed", tone: "ok", note: "auto-repaired and loaded correctly" },
+  CLEAN: { label: "Clean", tone: "ok", note: "passed every contract check" },
   CORRECT_ESCALATION: { label: "Correct escalation", tone: "ok", note: "unsafe to fix — quarantined and paged a human" },
   NO_INCIDENT: { label: "No incident", tone: "ok", note: "the change was harmless; nothing to fix" },
   UNDETECTED_OK: { label: "No incident", tone: "ok", note: "passed every contract check" },

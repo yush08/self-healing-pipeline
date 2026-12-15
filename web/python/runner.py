@@ -5,6 +5,7 @@ browser via Pyodide. No shp code is copied here; this only orchestrates and resh
 The scored `outcome` uses the same primitives as shp.bench, so it matches results/*.json."""
 from __future__ import annotations
 
+import io
 import shutil
 import tempfile
 from datetime import timedelta
@@ -14,11 +15,13 @@ import yaml
 
 from shp import bench, generator
 from shp.chaos import BY_NAME
-from shp.contracts import SOURCES, errors_only
+from shp.contracts import SOURCES, Contract, errors_only
 from shp.generator import rng
+from shp.healer.gate import verify
 from shp.healer.naive import NaiveHealer
 from shp.healer.rules import RuleHealer
-from shp.pipeline import Workspace, process_source, run_day, snapshot
+from shp.infer import infer_contract
+from shp.pipeline import Incident, Workspace, process_source, run_day, snapshot
 from shp.report import render_incident
 
 CHAOS_DAY = bench.CHAOS_DAY
@@ -180,3 +183,79 @@ def precompute(seed: int = 1, healer_name: str = "rules") -> list[dict]:
     """All 28 scenarios for the static JSON the site shows instantly."""
     from shp.chaos import SCENARIOS
     return [run_simulation(s.name, seed, healer_name) for s in SCENARIOS]
+
+
+# -- Bring your own CSV ----------------------------------------------------------------------
+# A master source has no history: the contract's learned `baseline` drives the volume and
+# distribution checks instead (see shp.infer / shp.contracts.validate).
+UPLOAD_DAY = CHAOS_DAY
+
+
+def _read_csv(text: str):
+    import pandas as pd
+    return pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False, na_values=[""], engine="python")
+
+
+def infer_yaml(csv_text: str, kind: str = "master", source: str = "upload") -> str:
+    """Learn a contract from a known-good CSV, as editable YAML."""
+    return yaml.safe_dump(infer_contract(_read_csv(csv_text), source=source, kind=kind), sort_keys=False).strip()
+
+
+def run_upload(csv_text: str, contract_yaml: str, healer_name: str = "rules") -> dict:
+    """Validate an uploaded CSV against a (possibly edited) contract, heal through the safety gate,
+    and return everything the UI shows: violations, patch, gate verdict, before/after, downloads."""
+    spec = yaml.safe_load(contract_yaml)
+    source = spec["source"]
+    contract = Contract(**spec)
+    root = Path(tempfile.mkdtemp(prefix="shp-byo-"))
+    try:
+        ws = Workspace(root, contracts={source: contract})
+        folder = ws.landing / UPLOAD_DAY.isoformat()
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{source}.{contract.format}").write_text(csv_text, encoding="utf-8")
+
+        res = process_source(ws, source, UPLOAD_DAY, references={})
+        before = res.raw
+        pre_errors = errors_only(res.violations)
+        clean = res.ok
+        decision = gate_passed = None
+        gate_reasons: list[str] = []
+        incident_md = ""
+
+        if not clean and healer_name != "none":
+            incident = Incident(ws, source, UPLOAD_DAY, res, {})
+            decision = _healer(healer_name).heal(incident)
+            if decision.action == "heal":
+                gate = verify(incident, decision.ops)
+                gate_passed, gate_reasons = gate.passed, list(gate.reasons)
+                if gate.passed:
+                    res = gate.result
+                else:
+                    decision.action, decision.gate_failures = "escalate", gate.reasons
+            incident_md = render_incident(incident, decision)
+
+        healed = (not clean) and res.ok
+        after = res.typed
+        outcome = "CLEAN" if clean else "HEALED" if healed else "ESCALATED"
+        cols = list(contract.columns)
+        return {
+            "outcome": outcome,
+            "source": source,
+            "rows": 0 if before is None else int(len(before)),
+            "violations": [{"code": v.code, "column": v.column, "message": v.message} for v in pre_errors],
+            "columns": cols,
+            "before": _records(before, SAMPLE_ROWS),
+            "after": _records(after[cols] if after is not None else None, SAMPLE_ROWS),
+            "decision": None if decision is None else {
+                "action": decision.action, "healer": decision.healer, "confidence": decision.confidence,
+                "root_cause": decision.root_cause, "steps": list(decision.steps),
+                "ops": [o.as_dict() for o in decision.ops], "gate_failures": list(decision.gate_failures),
+            },
+            "gate": None if gate_passed is None else {"passed": gate_passed, "reasons": gate_reasons},
+            "patch_yaml": yaml.safe_dump({"ops": [o.as_dict() for o in decision.ops]}, sort_keys=False).strip()
+            if decision and decision.action == "heal" and decision.ops else "",
+            "incident_md": incident_md,
+            "cleaned_csv": after.to_csv(index=False) if healed or clean else "",
+        }
+    finally:
+        shutil.rmtree(root, ignore_errors=True)

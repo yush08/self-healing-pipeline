@@ -3,6 +3,7 @@ import { startEngine } from "./engine/engine";
 import { EngineStatus } from "./components/EngineStatus";
 import { Overview } from "./pages/Overview";
 import { Simulator } from "./pages/Simulator";
+import { BringYourOwnCsv } from "./pages/BringYourOwnCsv";
 
 const REPO = "https://github.com/yush08/self-healing-pipeline";
 
@@ -42,6 +43,7 @@ export function App() {
           <nav className="flex items-center gap-1">
             <NavLink to="#/" label="Overview" active={route === "/" || route === ""} />
             <NavLink to="#/simulator" label="Simulator" active={route.startsWith("/simulator")} />
+            <NavLink to="#/upload" label="Your CSV" active={route.startsWith("/upload")} />
           </nav>
           <div className="flex items-center gap-2">
             <EngineStatus />
@@ -51,7 +53,9 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6">
-        {route.startsWith("/simulator") ? <Simulator /> : <Overview />}
+        {route.startsWith("/simulator") ? <Simulator />
+          : route.startsWith("/upload") ? <BringYourOwnCsv />
+          : <Overview />}
       </main>
 
       <footer className="mx-auto max-w-6xl px-4 py-8 text-xs text-muted">

@@ -29,7 +29,7 @@ class SourceMissing(Exception):
 class Workspace:
     """Everything one pipeline deployment owns: landing zone, warehouse, learned patches, state."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, contracts: dict[str, Contract] | None = None):
         self.root = Path(root)
         self.landing = self.root / "landing"
         self.state = self.root / "state"
@@ -38,7 +38,7 @@ class Workspace:
         self.db_path = self.root / "warehouse.duckdb"
         for p in (self.landing, self.state, self.patches, self.incidents):
             p.mkdir(parents=True, exist_ok=True)
-        self.contracts = {s: Contract.load(s) for s in SOURCES}
+        self.contracts = contracts if contracts is not None else {s: Contract.load(s) for s in SOURCES}
 
     # -- patches -------------------------------------------------------------------------
     def load_patch(self, source: str) -> list[Op]:

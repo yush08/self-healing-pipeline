@@ -49,16 +49,28 @@ self.onmessage = async (e: MessageEvent) => {
     });
     return;
   }
-  if (msg.type === "run") {
+  if (msg.type === "run" || msg.type === "infer" || msg.type === "check") {
     try {
       if (!ready) { if (!booting) booting = boot(); await booting; }
-      pyodide.globals.set("_scn", msg.scenario);
-      pyodide.globals.set("_seed", msg.seed);
-      pyodide.globals.set("_heal", msg.healer);
-      const json = await pyodide.runPythonAsync(
-        `import json, runner; json.dumps(runner.run_simulation(_scn, _seed, _heal))`,
-      );
-      post({ type: "result", id: msg.id, data: JSON.parse(json) });
+      let data: unknown;
+      if (msg.type === "run") {
+        pyodide.globals.set("_scn", msg.scenario);
+        pyodide.globals.set("_seed", msg.seed);
+        pyodide.globals.set("_heal", msg.healer);
+        data = JSON.parse(await pyodide.runPythonAsync(
+          `import json, runner; json.dumps(runner.run_simulation(_scn, _seed, _heal))`));
+      } else if (msg.type === "infer") {
+        pyodide.globals.set("_csv", msg.csv);
+        pyodide.globals.set("_kind", msg.kind);
+        data = await pyodide.runPythonAsync(`import runner; runner.infer_yaml(_csv, _kind)`);
+      } else {
+        pyodide.globals.set("_csv", msg.csv);
+        pyodide.globals.set("_contract", msg.contract);
+        pyodide.globals.set("_heal", msg.healer);
+        data = JSON.parse(await pyodide.runPythonAsync(
+          `import json, runner; json.dumps(runner.run_upload(_csv, _contract, _heal))`));
+      }
+      post({ type: "result", id: msg.id, data });
     } catch (err: any) {
       post({ type: "error", id: msg.id, message: String(err?.message || err) });
     }

@@ -24,6 +24,7 @@ class Contract:
     volume: dict = field(default_factory=dict)
     distribution: dict = field(default_factory=dict)
     max_staleness_days: int = 0
+    baseline: dict = field(default_factory=dict)  # {rows, medians} from infer.py, used when history < 3
 
     @classmethod
     def load(cls, source: str, directory: Path = CONTRACT_DIR) -> "Contract":
@@ -164,8 +165,17 @@ def validate(
                 details={"all_duplicates_are_exact_copies": bool(exact),
                          "samples": [str(v) for v in typed.loc[dup_mask, pk[0]].unique()[:5]]}))
 
+    # Volume/distribution need a baseline: the trailing history (3+ days) or, for a one-shot
+    # upload with no history, the contract's learned `baseline` from infer.py.
     if len(history) >= 3:
         avg = float(np.mean([h["rows"] for h in history[-7:]]))
+        base_median = lambda col: np.median([h["medians"][col] for h in history[-7:] if col in h.get("medians", {})] or [np.nan])
+    elif contract.baseline:
+        avg = float(contract.baseline.get("rows", 0))
+        base_median = lambda col: contract.baseline.get("medians", {}).get(col, np.nan)
+    else:
+        avg = None
+    if avg is not None:
         ratio = len(df) / avg if avg else 1.0
         vol = contract.volume
         if vol and not (vol["min_ratio"] <= ratio <= vol["max_ratio"]):
@@ -175,15 +185,15 @@ def validate(
         for col, rule in contract.distribution.items():
             if col in broken or col not in typed.columns:
                 continue
-            base = [h["medians"][col] for h in history[-7:] if col in h.get("medians", {})]
+            base = base_median(col)
             today = typed[col].median()
-            if base and pd.notna(today) and today > 0:
-                ratio = float(today / np.median(base))
+            if pd.notna(base) and pd.notna(today) and today > 0:
+                ratio = float(today / base)
                 if not (1 / rule["max_ratio"] <= ratio <= rule["max_ratio"]):
                     out.append(Violation(
                         "DISTRIBUTION_SHIFT", col,
                         f"median of '{col}' is {ratio:.2f}x its baseline",
-                        details={"today_median": float(today), "baseline_median": float(np.median(base)),
+                        details={"today_median": float(today), "baseline_median": float(base),
                                  "ratio": float(f"{ratio:.6g}")}))
 
     errors = [v for v in out if v.severity == "error"]
