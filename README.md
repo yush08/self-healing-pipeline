@@ -13,7 +13,7 @@ against ground truth, so it never takes the pipeline's own word for it.
 | Strategy | Correct outcome | Fixable breaks healed | Unfixable breaks escalated | **Silent corruptions** |
 |---|---|---|---|---|
 | No healing (contracts only) | 30 / 84 | 0% | 100% | **0** |
-| Naive "make it green" (coerce + drop bad rows) | 12 / 84 | 11% | 11% | **60** 🔥 |
+| Naive "make it green" (coerce + drop bad rows) | 12 / 84 | 11% | 11% | **60**  |
 | **Rule engine + verification gate** | **75 / 84** | **83%** | **100%** | **0** |
 | Rules + LLM agent (hybrid, free local model) | *run it: `python -m shp bench --healer hybrid`* | | | |
 
