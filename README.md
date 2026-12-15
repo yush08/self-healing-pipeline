@@ -25,6 +25,43 @@ The self-healing pipeline auto-repaired 4 out of 5 fixable breakages and **never
 
 ---
 
+## Live demo
+
+**▶ [Try it in your browser](https://REPLACE-WITH-YOUR-VERCEL-URL)** — the real Python pipeline
+compiled to WebAssembly (Pyodide). There is no backend, and any CSV you upload never leaves your
+computer.
+
+[![The live simulator healing a unit-change breakage](docs/simulator.png)](https://REPLACE-WITH-YOUR-VERCEL-URL)
+
+Five pages: an **Overview**, a **live simulator** (run any of the 28 breakages against any healer,
+in-browser), **bring your own CSV** (infer a contract from a known-good file, then validate / heal /
+gate your own delivery), a **benchmark** matrix read straight from `results/*.json`, and a
+plain-language **how it works**.
+
+### Run the site locally
+
+```bash
+cd web
+npm ci
+npm run dev            # http://localhost:5173
+```
+
+`npm run build` type-checks and bundles to `web/dist`; `npm run test:e2e` runs the Playwright suite
+(headless Chromium) against the built site.
+
+### Deploy it (Vercel)
+
+`vercel.json` at the repo root means there is nothing to configure:
+
+1. Import the repo at [vercel.com/new](https://vercel.com/new).
+2. Leave every setting at its default and click **Deploy**.
+
+The build runs `cd web && npm ci && npm run build` and publishes `web/dist`. The bundler reads the
+real `shp/` package and `contracts/` from the repo root, so the site always runs the same code as
+the CLI and the test suite. Routing is hash-based, so deep links and refreshes never 404.
+
+---
+
 ## How it works
 
 ```mermaid
@@ -120,7 +157,7 @@ pip install -r requirements.txt
 python -m shp scenarios                                   # list the 28 breakages
 python -m shp demo --scenario unit_change_minor           # watch one incident end to end
 python -m shp bench --healer none naive rules             # offline benchmark (~3 min, no API key)
-pytest -q                                                 # 46 tests
+pytest -q                                                 # 49 tests
 ```
 
 ### The agent tier, for free
@@ -159,7 +196,7 @@ shp/adapter.py    the patch language
 shp/pipeline.py   extract -> adapt -> validate -> heal -> atomic load to DuckDB
 shp/healer/       rules.py · free_llm.py · agent.py (Claude) · gate.py · naive.py
 shp/bench.py      scoring against ground truth
-tests/            46 tests incl. scripted fake LLM clients (no network needed)
+tests/            49 tests incl. scripted fake LLM clients (no network needed)
 ```
 
 ## Tech
