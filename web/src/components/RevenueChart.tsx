@@ -56,7 +56,7 @@ export function RevenueChart({ r }: { r: SimResult }) {
     { name: "Naive fix", value: c.naive.revenue, fill: BAD },
   ];
   const rowsCompare = [
-    { name: "Clean day", value: c.truth.rows, fill: TRUTH },
+    { name: "Clean-day orders", value: c.truth.rows, fill: TRUTH },
     { name: "This pipeline", value: 0, fill: HIST },
     { name: "Naive fix", value: c.naive.rows, fill: BAD },
   ];
@@ -92,7 +92,7 @@ export function RevenueChart({ r }: { r: SimResult }) {
       </Card>
 
       {stopped ? (
-        <Card title="Day held — rows published by each strategy">
+        <Card title="Orders published on the held day">
           <ResponsiveContainer width="100%" height={248}>
             <BarChart data={rowsCompare} margin={{ top: 16, right: 8, bottom: 8, left: 8 }}>
               <CartesianGrid stroke={GRID} vertical={false} />

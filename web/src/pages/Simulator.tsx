@@ -30,7 +30,7 @@ const NODE_POS: Record<NodeId, { cx: number; cy: number }> = {
   warehouse: { cx: 566, cy: 92 }, dashboards: { cx: 770, cy: 92 },
   healer: { cx: 322, cy: 372 }, gate: { cx: 566, cy: 372 }, quarantine: { cx: 772, cy: 372 },
 };
-const TW = 150, TH = 56; // tile size
+const TW = 162, TH = 56; // tile size
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 type Graph = {
@@ -68,7 +68,7 @@ function deriveGraph(r: SimResult): Graph {
     gate: loaded && hasViol ? "passed" : wrongFix ? "bypassed" : escalated && d && d.action === "heal" ? "blocked" : "—",
     warehouse: loaded ? compactInr(r.chart.chaos.chosen.revenue) : "no load",
     dashboards: loaded ? "live" : "stale",
-    quarantine: escalated ? "+ alert on-call" : "idle",
+    quarantine: escalated ? "paged on-call" : "idle",
   };
 
   const edges: Graph["edges"] = [
@@ -131,7 +131,7 @@ function SvgNode({ id, g, onSelect, selected }: { id: NodeId; g: Graph; onSelect
       <rect x={left + 11} y={cy - 15} width={30} height={30} rx={8} fill="#232327" stroke="rgba(255,255,255,0.06)" />
       <Glyph type={id} x={left + 18} y={cy - 9} color={tone === "muted" ? "#9a9aa2" : TONE_HEX[tone]} />
       <text x={left + 50} y={cy - 3} fontSize={14} fontWeight={600} fill="#ededed">{label[id]}</text>
-      <text x={left + 50} y={cy + 14} fontSize={12} fill="#8b8b92" fontFamily="Geist Mono, monospace">{g.meta[id]}</text>
+      <text x={left + 50} y={cy + 14} fontSize={11} fill="#8b8b92" fontFamily="Geist Mono, monospace">{g.meta[id]}</text>
     </g>
   );
 }
@@ -350,16 +350,16 @@ export function Simulator() {
       {error && <div className="panel p-4 text-sm" style={{ color: TONE_HEX.bad }}>Live run failed: {error}</div>}
 
       <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
-        {/* left column: canvas, then summary cards below it (never overlapping the graph) */}
-        <div className="space-y-3">
-          <div className="relative min-h-[420px] overflow-hidden rounded-xl border border-border grid-canvas">
+        {/* left column: canvas (grows to balance the panel) then summary cards, never overlapping the graph */}
+        <div className="order-2 flex flex-col gap-3 xl:order-1">
+          <div className="relative flex-1 min-h-[420px] overflow-hidden rounded-xl border border-border grid-canvas">
           {running && engine.stage !== "ready" && (
             <div className="absolute inset-x-0 top-0 z-10 border-b border-border bg-bg/80 px-3 py-2 text-xs text-muted backdrop-blur">
               Starting the Python engine… {engine.pct}% — {engine.text}
             </div>
           )}
           {/* desktop graph */}
-          <div className="hidden h-[440px] lg:block">
+          <div className="hidden h-full min-h-[440px] lg:block">
             <PipelineCanvas g={g} selected={selected} onSelect={(id) => setSelected((s) => (s === id ? null : id))} />
           </div>
           {/* mobile list */}
@@ -408,7 +408,7 @@ export function Simulator() {
         </div>
 
         {/* simulation panel */}
-        <aside className="panel flex flex-col p-4">
+        <aside className="panel order-1 flex flex-col p-4 xl:order-2">
           <OutcomeDock r={result} />
 
           <div className="mt-4 space-y-3">
