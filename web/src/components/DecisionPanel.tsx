@@ -13,7 +13,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function Violations({ r }: { r: SimResult }) {
   return (
     <div className="panel p-4">
-      <h4 className="mb-3 text-sm font-semibold text-ink">Contract violations found</h4>
+      <h3 className="mb-3 text-sm font-semibold text-ink">Contract violations found</h3>
       {r.violations.length === 0 ? (
         <p className="text-sm text-muted">No contract errors — the delivery passed every check.</p>
       ) : (
@@ -38,7 +38,7 @@ export function DecisionPanel({ r }: { r: SimResult }) {
   const trusted = d?.healer === "naive";
   return (
     <div className="panel space-y-4 p-4">
-      <h4 className="text-sm font-semibold text-ink">Healer decision & safety gate</h4>
+      <h3 className="text-sm font-semibold text-ink">Healer decision & safety gate</h3>
       {!d ? (
         <p className="text-sm text-muted">No healer ran{r.healer === "none" ? " (contracts only)" : ""} — nothing to decide.</p>
       ) : (

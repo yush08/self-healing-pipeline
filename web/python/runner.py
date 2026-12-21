@@ -143,6 +143,7 @@ def run_simulation(scenario_name: str, seed: int = 1, healer_name: str = "rules"
 
         errs = errors_only(failing.violations) if failing else []
         flagged = sorted({v.column for v in errs if v.column})
+        delivered = int(len(failing.raw)) if failing is not None and getattr(failing, "raw", None) is not None else None
         incident_path = ch.incidents / f"{CHAOS_DAY}_{sc.source}.md"
 
         return {
@@ -151,7 +152,7 @@ def run_simulation(scenario_name: str, seed: int = 1, healer_name: str = "rules"
             "outcome": outcome, "detail": detail, "loaded": loaded,
             "chart": {
                 "history": history,
-                "chaos": {"day": CHAOS_DAY.isoformat(), "truth": truth_rr,
+                "chaos": {"day": CHAOS_DAY.isoformat(), "truth": truth_rr, "delivered": delivered,
                           "chosen": {**chosen_rr, "loaded": loaded},
                           "naive": {**naive_rr, "loaded": bool(naive_rr["rows"])}},
             },

@@ -13,7 +13,7 @@ export interface SimResult {
   loaded: boolean;
   chart: {
     history: { day: string; revenue: number; rows: number }[];
-    chaos: { day: string; truth: RevRows; chosen: RevRows; naive: RevRows };
+    chaos: { day: string; delivered: number | null; truth: RevRows; chosen: RevRows; naive: RevRows };
   };
   samples: {
     normal: Record<string, string>[];

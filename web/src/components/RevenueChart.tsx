@@ -5,14 +5,20 @@ import {
 import type { SimResult } from "../lib/types";
 import { compactInr, inr, OUTCOME } from "../lib/format";
 
-const AX = "#8793A6";
-const GRID = "#1E2A3C";
-const dayLabel = (iso: string) => iso.slice(5).replace("-", "/");
+const AX = "#8b8b92";
+const GRID = "#2a2a2e";
+const HIST = "#3a3a42";
+const TRUTH = "#5aa2ff";
+const BAD = "#ff6b6b";
+const OK = "#3ecf8e";
+const WARN = "#e3b341";
+const TIP = { background: "#1c1c1f", border: "1px solid #2a2a2e", borderRadius: 10, fontSize: 12 };
+const dnum = (iso: string) => iso.slice(8, 10); // day-of-month only — short enough for mobile
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+function Card({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="panel p-4">
-      <h4 className="mb-3 text-sm font-semibold text-ink">{title}</h4>
+      <h3 className="mb-3 text-sm font-semibold text-ink">{title}</h3>
       {children}
     </div>
   );
@@ -20,63 +26,109 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 export function RevenueChart({ r }: { r: SimResult }) {
   const tone = OUTCOME[r.outcome]?.tone ?? "warn";
-  const chaosColor = tone === "ok" ? "#3FB97A" : tone === "bad" ? "#F0555B" : "#E3B341";
+  const chaosColor = tone === "ok" ? OK : tone === "bad" ? BAD : WARN;
+  const c = r.chart.chaos;
+  // "stopped" = this pipeline published nothing and paged on-call. Revenue isn't what broke, so
+  // the comparison is rows published, and the held day must not read as a crash to zero.
+  const stopped = !r.loaded;
+  const chaosNum = dnum(c.day);
 
   const trend = [
-    ...r.chart.history.map((h) => ({ day: dayLabel(h.day), revenue: h.revenue, rows: h.rows, chaos: false })),
-    { day: dayLabel(r.chart.chaos.day), revenue: r.chart.chaos.chosen.revenue, rows: r.chart.chaos.chosen.rows, chaos: true },
+    ...r.chart.history.map((h) => ({ day: dnum(h.day), revenue: h.revenue, rows: h.rows, chaos: false })),
+    { day: chaosNum, revenue: c.chosen.revenue, rows: stopped ? null : c.chosen.rows, chaos: true },
   ];
 
-  const compare = [
-    { name: "Ground truth", value: r.chart.chaos.truth.revenue, fill: "#3DA9FC" },
-    { name: "This pipeline", value: r.chart.chaos.chosen.revenue, fill: chaosColor },
-    { name: 'Naive "make it green"', value: r.chart.chaos.naive.revenue, fill: "#F0555B" },
+  const DayTick = ({ x, y, payload }: any) => {
+    const isChaos = payload.value === chaosNum;
+    const sub = stopped ? "held" : "chaos";
+    const col = stopped ? AX : chaosColor;
+    return (
+      <g transform={`translate(${x},${y})`}>
+        <text y={12} textAnchor="middle" fontSize={12} fill={isChaos ? col : AX} fontWeight={isChaos ? 700 : 400}>{payload.value}</text>
+        {isChaos && <text y={25} textAnchor="middle" fontSize={11} fontWeight={600} fill={col}>{sub}</text>}
+      </g>
+    );
+  };
+
+  const revCompare = [
+    { name: "Ground truth", value: c.truth.revenue, fill: TRUTH },
+    { name: "This pipeline", value: c.chosen.revenue, fill: chaosColor },
+    { name: "Naive fix", value: c.naive.revenue, fill: BAD },
   ];
+  const rowsCompare = [
+    { name: "Clean day", value: c.truth.rows, fill: TRUTH },
+    { name: "This pipeline", value: 0, fill: HIST },
+    { name: "Naive fix", value: c.naive.rows, fill: BAD },
+  ];
+  const firstViol = r.violations[0];
+  const delivered = c.delivered;
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Card title="Daily revenue & orders loaded — 7 clean days, then the chaos day">
-        <ResponsiveContainer width="100%" height={240}>
-          <ComposedChart data={trend} margin={{ top: 8, right: 8, bottom: 20, left: 8 }}>
+      <Card title={stopped ? "Daily revenue & orders — 7 clean days, then the day held for review" : "Daily revenue & orders loaded — 7 clean days, then the chaos day"}>
+        <ResponsiveContainer width="100%" height={248}>
+          <ComposedChart data={trend} margin={{ top: 8, right: 8, bottom: 26, left: 8 }}>
             <CartesianGrid stroke={GRID} vertical={false} />
-            <XAxis dataKey="day" stroke={AX} fontSize={11} tickLine={false} />
-            <YAxis yAxisId="l" stroke={AX} fontSize={11} tickFormatter={compactInr} width={64} />
-            <YAxis yAxisId="r" orientation="right" stroke={AX} fontSize={11} width={40} />
+            <XAxis dataKey="day" stroke={AX} tick={<DayTick />} tickLine={false} interval={0} height={40} />
+            <YAxis yAxisId="l" stroke={AX} fontSize={12} tickFormatter={compactInr} width={64} />
+            <YAxis yAxisId="r" orientation="right" stroke={AX} fontSize={12} width={40} />
             <Tooltip
-              contentStyle={{ background: "#0D1320", border: "1px solid #1E2A3C", borderRadius: 8, fontSize: 12 }}
-              labelStyle={{ color: "#D6DEEA" }}
+              contentStyle={TIP}
+              labelStyle={{ color: "#ededed" }}
               formatter={(v: number, n: string) => (n === "revenue" ? [inr(v), "revenue"] : [v, "orders"])}
             />
-            <Legend wrapperStyle={{ fontSize: 11 }} verticalAlign="top" height={24} />
-            <Bar yAxisId="l" dataKey="revenue" name="revenue" radius={[3, 3, 0, 0]} isAnimationActive={false}>
-              {trend.map((d, i) => <Cell key={i} fill={d.chaos ? chaosColor : "#2C4A6B"} />)}
+            <Legend wrapperStyle={{ fontSize: 12 }} verticalAlign="top" height={24} formatter={(v: string) => <span style={{ color: "#b8b8bd" }}>{v}</span>} />
+            <Bar yAxisId="l" dataKey="revenue" name="revenue" fill={HIST} radius={[3, 3, 0, 0]} isAnimationActive={false}>
+              {trend.map((d, i) => <Cell key={i} fill={d.chaos && !stopped ? chaosColor : HIST} />)}
             </Bar>
-            <Line yAxisId="r" dataKey="rows" name="orders" stroke="#D6DEEA" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+            <Line yAxisId="r" dataKey="rows" name="orders" stroke="#ededed" strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls={false} />
           </ComposedChart>
         </ResponsiveContainer>
+        {stopped && (
+          <p className="mt-2 text-xs text-muted">
+            Day {chaosNum} was <span className="text-ink">held for review</span> — nothing was published, so there is no bar for it.
+          </p>
+        )}
       </Card>
 
-      <Card title="Chaos day — what each strategy loaded vs the truth">
-        <ResponsiveContainer width="100%" height={240}>
-          <BarChart data={compare} margin={{ top: 8, right: 8, bottom: 20, left: 8 }}>
-            <CartesianGrid stroke={GRID} vertical={false} />
-            <XAxis dataKey="name" stroke={AX} fontSize={11} tickLine={false} interval={0} />
-            <YAxis stroke={AX} fontSize={11} tickFormatter={compactInr} width={64} />
-            <Tooltip
-              cursor={{ fill: "#ffffff08" }}
-              contentStyle={{ background: "#0D1320", border: "1px solid #1E2A3C", borderRadius: 8, fontSize: 12 }}
-              formatter={(v: number) => [inr(v), "revenue loaded"]}
-            />
-            <Bar dataKey="value" radius={[3, 3, 0, 0]} isAnimationActive={false}>
-              {compare.map((d, i) => <Cell key={i} fill={d.fill} />)}
-              <LabelList dataKey="value" position="top" fontSize={11} fill="#D6DEEA" formatter={(v: number) => compactInr(v)} />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-        <p className="mt-2 text-xs text-muted">
-          A bar far from ground truth is a <span className="text-bad">silent corruption</span> — the job went green but the numbers are wrong.
-        </p>
-      </Card>
+      {stopped ? (
+        <Card title="Day held — rows published by each strategy">
+          <ResponsiveContainer width="100%" height={248}>
+            <BarChart data={rowsCompare} margin={{ top: 16, right: 8, bottom: 8, left: 8 }}>
+              <CartesianGrid stroke={GRID} vertical={false} />
+              <XAxis dataKey="name" stroke={AX} fontSize={12} tickLine={false} interval={0} />
+              <YAxis stroke={AX} fontSize={12} width={44} allowDecimals={false} />
+              <Tooltip cursor={{ fill: "#ffffff08" }} contentStyle={TIP} formatter={(v: number) => [`${v} rows`, "published"]} />
+              <Bar dataKey="value" radius={[3, 3, 0, 0]} isAnimationActive={false}>
+                {rowsCompare.map((d, i) => <Cell key={i} fill={d.fill} />)}
+                <LabelList dataKey="value" position="top" fontSize={12} fill="#ededed" formatter={(v: number) => `${v}`} />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+          <p className="mt-2 text-xs text-muted">
+            The {r.source} feed delivered {delivered ?? 0} rows{firstViol ? <> — <span className="text-warn">{firstViol.message}</span></> : null}.
+            The naive fix published {c.naive.rows} unverified rows; this pipeline published <span className="text-ink">0</span> and paged on-call.
+          </p>
+        </Card>
+      ) : (
+        <Card title="Chaos day — what each strategy loaded vs the truth">
+          <ResponsiveContainer width="100%" height={248}>
+            <BarChart data={revCompare} margin={{ top: 16, right: 8, bottom: 8, left: 8 }}>
+              <CartesianGrid stroke={GRID} vertical={false} />
+              <XAxis dataKey="name" stroke={AX} fontSize={12} tickLine={false} interval={0} />
+              <YAxis stroke={AX} fontSize={12} tickFormatter={compactInr} width={64} />
+              <Tooltip cursor={{ fill: "#ffffff08" }} contentStyle={TIP} formatter={(v: number) => [inr(v), "revenue loaded"]} />
+              <Bar dataKey="value" radius={[3, 3, 0, 0]} isAnimationActive={false}>
+                {revCompare.map((d, i) => <Cell key={i} fill={d.fill} />)}
+                <LabelList dataKey="value" position="top" fontSize={12} fill="#ededed" formatter={(v: number) => compactInr(v)} />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+          <p className="mt-2 text-xs text-muted">
+            A bar far from ground truth is a <span className="text-bad">silent corruption</span> — the job went green but the numbers are wrong.
+          </p>
+        </Card>
+      )}
     </div>
   );
 }

@@ -6,60 +6,96 @@ const rules = rulesRes as any;
 const naive = naiveRes as any;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-function Stat({ value, label, sub, tone }: { value: string; label: string; sub: string; tone: "ok" | "bad" }) {
+export function Overview() {
+  const s = rules.summary;
+  const runs = s.runs as number;
+  const naiveWrong = naive.summary.wrong_fixes as number;
+
   return (
-    <div className="panel p-5">
-      <div className={`tnum text-3xl font-bold ${tone === "ok" ? "text-ok" : "text-bad"}`}>{value}</div>
-      <div className="mt-1 text-sm font-medium text-ink">{label}</div>
-      <div className="mt-1 text-xs text-muted">{sub}</div>
+    <div className="space-y-14">
+      {/* Hero */}
+      <section className="space-y-5 pt-2">
+        <h1 className="max-w-[17ch] text-[clamp(2rem,5.2vw,3.6rem)] font-bold leading-[1.03] text-ink">
+          It fixes the data it safely can — and stops the data it <span className="text-muted">can’t.</span>
+        </h1>
+        <p className="max-w-[52ch] text-base leading-relaxed text-ink/85 sm:text-lg">
+          Vendors rename fields, switch date formats, send amounts in paise, or re-send yesterday’s file.
+          This pipeline injects 28 real breakages into a live warehouse and measures every
+          fix against ground truth.
+        </p>
+        <div className="flex flex-wrap gap-2.5">
+          <a href="#/simulator" className="btn btn-accent">Try the live simulator →</a>
+          <a href="#/benchmark" className="btn">Read the benchmark</a>
+        </div>
+      </section>
+
+      {/* Signature: the verdict instrument — one big number, its context always in view */}
+      <section className="panel overflow-hidden">
+        <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
+          <span className="meta-key">Benchmark ledger · measured vs ground truth</span>
+          <span className="mono text-[11px] tabular-nums text-muted">{runs} runs scored</span>
+        </div>
+
+        <div className="px-4 py-6 sm:px-8 sm:py-8">
+          <p className="mb-6 max-w-[46ch] text-sm text-muted">
+            Wrong numbers loaded across <span className="text-ink">{runs} injected-breakage test runs</span> —
+            the job stayed green, but the dashboard went quietly wrong.
+          </p>
+          <div className="grid grid-cols-2 gap-6 sm:gap-10">
+            <div>
+              <div className="flex items-end gap-2">
+                <span className="font-display text-[clamp(3rem,10vw,5.5rem)] font-bold leading-[0.85] tabular-nums text-bad">{naiveWrong}</span>
+              </div>
+              <div className="mt-3 text-sm font-medium text-ink">Naive “make it green” auto-fix</div>
+              <div className="text-sm text-muted">silently corrupted {naiveWrong} of {runs} runs</div>
+            </div>
+            <div>
+              <div className="flex items-end gap-2">
+                <span className="font-display text-[clamp(3rem,10vw,5.5rem)] font-bold leading-[0.85] tabular-nums text-ok">{s.wrong_fixes}</span>
+              </div>
+              <div className="mt-3 text-sm font-medium text-ink">This pipeline</div>
+              <div className="text-sm text-muted">{s.wrong_fixes} wrong numbers loaded — every fix verified first</div>
+            </div>
+          </div>
+        </div>
+
+        {/* secondary proof — one row, not three cards */}
+        <dl className="grid grid-cols-2 border-t border-border sm:grid-cols-4">
+          <Metric v={pct(s.healed_rate)} k="Fixable breaks auto-healed" />
+          <Metric v={pct(s.escalation_precision)} k="Dangerous breaks stopped" />
+          <Metric v={`${s.correct}/${runs}`} k="Correct calls overall" />
+          <Metric v="0" k="Silent corruptions" last />
+        </dl>
+      </section>
+
+      {/* How it works — diagram-led, not boxed */}
+      <section className="space-y-5">
+        <h2 className="text-xl font-bold text-ink">How it works</h2>
+        <FlowDiagram className="w-full" />
+        <div className="grid gap-x-10 gap-y-3 text-sm leading-relaxed text-ink/85 sm:grid-cols-2">
+          <p><span className="font-semibold text-ink">Contracts catch silent breaks.</span> Each source
+            declares its types, allowed values, null limits, and statistical baselines. A silent switch to
+            paise (×100) or a re-sent file fails the contract even though nothing crashes.</p>
+          <p><span className="font-semibold text-ink">Healers propose, the gate decides.</span> A healer
+            never writes code — it emits a small reviewable patch. No fix is applied unless it passes policy,
+            a dry run against the full contract, and a row-count check.</p>
+        </div>
+      </section>
+
+      <p className="max-w-[78ch] border-t border-border pt-6 text-sm leading-relaxed text-muted">
+        The simulator and the “bring your own CSV” tools run the <span className="text-ink">real</span> Python
+        pipeline compiled to WebAssembly (Pyodide). There is no server — your data never leaves your computer,
+        and the results are produced by the same code the command-line tool and test suite use.
+      </p>
     </div>
   );
 }
 
-export function Overview() {
-  const s = rules.summary;
+function Metric({ v, k, last }: { v: string; k: string; last?: boolean }) {
   return (
-    <div className="space-y-8">
-      <section className="space-y-3">
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">A data pipeline that repairs its own breakages — and knows when <span className="text-accent">not&nbsp;to</span>.</h1>
-        <p className="max-w-3xl text-ink/90">
-          Upstream data breaks constantly: a vendor renames a field, switches date formats, sends amounts in paise,
-          or re-sends yesterday's file. Most teams either get paged at 3&nbsp;a.m. or "fix" it by coercing errors
-          away — which keeps the job green while the dashboard goes quietly wrong. This project injects 28 realistic
-          breakages into a live pipeline and measures three strategies against ground truth.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <a href="#/simulator" className="btn btn-accent">Try the live simulator →</a>
-          <a href="https://github.com/yush08/self-healing-pipeline" target="_blank" rel="noreferrer" className="btn">View the code</a>
-        </div>
-      </section>
-
-      <section className="grid gap-4 sm:grid-cols-3">
-        <Stat tone="bad" value={`${naive.summary.wrong_fixes} vs ${s.wrong_fixes}`}
-          label="Wrong numbers loaded" sub={`the naive "make it green" fix silently corrupted ${naive.summary.wrong_fixes} of 84 runs; this pipeline, ${s.wrong_fixes}`} />
-        <Stat tone="ok" value={pct(s.healed_rate)}
-          label="Fixable breaks auto-healed" sub="format drift repaired with a reviewable patch, no human needed" />
-        <Stat tone="ok" value={pct(s.escalation_precision)}
-          label="Dangerous breaks stopped" sub="bad content quarantined and escalated instead of loaded" />
-      </section>
-
-      <section className="panel p-5">
-        <h2 className="mb-4 text-lg font-semibold text-ink">How it works</h2>
-        <FlowDiagram className="w-full" />
-        <div className="mt-4 grid gap-3 text-sm text-ink/90 sm:grid-cols-2">
-          <p><span className="font-semibold text-ink">Contracts catch silent breaks.</span> Each source declares its types, allowed values, null limits, and statistical baselines (daily volume, median). A silent switch to paise (×100) or a re-sent file fails the contract even though nothing crashes.</p>
-          <p><span className="font-semibold text-ink">Healers propose, the gate decides.</span> A healer never writes code — it emits a small reviewable patch. No fix is applied unless it passes policy, a dry run against the full contract, and a row-count check. That's what makes letting even a small model touch production safe.</p>
-        </div>
-      </section>
-
-      <section className="panel p-5 text-sm text-ink/90">
-        <h2 className="mb-2 text-lg font-semibold text-ink">Everything here runs in your browser</h2>
-        <p>
-          The simulator and the "bring your own CSV" tools run the <em>real</em> Python pipeline compiled to
-          WebAssembly (Pyodide). There is no server: your data never leaves your computer, and the results you see
-          are produced by the same code the command-line tool and test suite use.
-        </p>
-      </section>
+    <div className={`px-4 py-4 ${last ? "" : "border-b border-border sm:border-b-0 sm:border-r"} sm:px-5`}>
+      <div className="font-display text-2xl font-bold tabular-nums text-ink">{v}</div>
+      <div className="mt-0.5 text-xs text-muted">{k}</div>
     </div>
   );
 }

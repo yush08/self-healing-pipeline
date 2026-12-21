@@ -54,6 +54,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -253,6 +254,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 328,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -452,6 +454,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -663,6 +666,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -862,6 +866,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -1061,6 +1066,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -1260,6 +1266,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -1459,6 +1466,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -1658,6 +1666,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 538,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -1857,6 +1866,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 328,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -2044,6 +2054,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -2243,6 +2254,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -2442,6 +2454,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": null,
     "chosen": {
      "revenue": 975709.55,
      "rows": 502,
@@ -2557,6 +2570,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -2768,6 +2782,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -2949,6 +2964,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 328,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -3130,6 +3146,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 222,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -3321,6 +3338,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 527,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -3514,6 +3532,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -3707,6 +3726,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -3900,6 +3920,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": null,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -4042,6 +4063,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -4235,6 +4257,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -4429,6 +4452,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 329,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -4610,6 +4634,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 328,
     "chosen": {
      "revenue": 976617.8,
      "rows": 502,
@@ -4845,6 +4870,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 493,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -5038,6 +5064,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 3,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
@@ -5165,6 +5192,7 @@
      "revenue": 976617.8,
      "rows": 502
     },
+    "delivered": 502,
     "chosen": {
      "revenue": 0.0,
      "rows": 0,
