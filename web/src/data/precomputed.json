@@ -1408,7 +1408,7 @@
    ],
    "gate_failures": []
   },
-  "patch_yaml": "ops:\n- op: clean_numeric\n  column: amount\n  arg: \"$,\\u20AC\\u20B9\"",
+  "patch_yaml": "ops:\n- op: clean_numeric\n  column: amount\n  arg: $,€₹",
   "incident_md": "# Incident: `orders` delivery for 2026-11-08: AUTO-HEALED\n\n- **Healer:** rules  \n- **Confidence:** 0.95  \n\n## What broke\n\n- `TYPE_MISMATCH` on `amount`: 502 of 502 values in 'amount' are not valid float\n\n## Root cause\n\n'amount' numbers carry formatting characters ['$', ',', '€', '₹'] -> strip them\n\n## Patch applied\n\n```yaml\nops:\n- op: clean_numeric\n  column: amount\n  arg: \"$,\\u20AC\\u20B9\"\n```\n\nVerified before applying: contract passes with zero errors, row count preserved, volume and distribution inside their baselines.\n\n## Investigation trace\n\n1. 'amount' numbers carry formatting characters ['$', ',', '€', '₹'] -> strip them\n"
  },
  {

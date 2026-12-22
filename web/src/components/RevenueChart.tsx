@@ -18,7 +18,7 @@ const dnum = (iso: string) => iso.slice(8, 10); // day-of-month only — short e
 function Card({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="panel p-4">
-      <h3 className="mb-3 text-sm font-semibold text-ink">{title}</h3>
+      <h2 className="mb-3 text-sm font-semibold text-ink">{title}</h2>
       {children}
     </div>
   );

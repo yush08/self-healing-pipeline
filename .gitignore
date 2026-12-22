@@ -6,3 +6,7 @@ __pycache__/
 /workspace/
 venv/
 .venv/
+
+# Design-skill working folders (scratch: references, critiques, mockups) — never committed
+.taste-skill/
+.impeccable/

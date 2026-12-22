@@ -1,6 +1,9 @@
-import { FlowDiagram } from "../components/FlowDiagram";
+import precomputedData from "../data/precomputed.json";
+import type { SimResult } from "../lib/types";
+import { deriveGraph, PipelineCanvas, NodeList } from "../components/PipelineCanvas";
 
 const REPO = "https://github.com/yush08/self-healing-pipeline/blob/main/";
+const DEMO = (precomputedData as unknown as SimResult[]).find((r) => r.scenario === "currency_symbols")!;
 
 function Part({ n, title, path, children }: { n: number; title: string; path: string; children: React.ReactNode }) {
   return (
@@ -13,7 +16,7 @@ function Part({ n, title, path, children }: { n: number; title: string; path: st
           {path} ↗
         </a>
       </div>
-      <div className="space-y-2 text-sm text-ink/90">{children}</div>
+      <div className="max-w-[72ch] space-y-2 text-sm text-ink/90">{children}</div>
     </section>
   );
 }
@@ -28,6 +31,7 @@ function Term({ term, children }: { term: string; children: React.ReactNode }) {
 }
 
 export function HowItWorks() {
+  const g = deriveGraph(DEMO);
   return (
     <div className="space-y-8">
       <section className="space-y-3">
@@ -36,8 +40,15 @@ export function HowItWorks() {
           The whole thing is five small parts. Data flows left to right; a healer only ever proposes a change,
           and the safety gate is the one thing that can let a change reach the warehouse.
         </p>
-        <div className="panel p-5">
-          <FlowDiagram className="w-full" />
+        <div className="panel p-3">
+          <div className="grid-canvas overflow-hidden rounded-lg border border-border">
+            <div className="hidden h-[320px] lg:block"><PipelineCanvas g={g} /></div>
+            <div className="p-3 lg:hidden"><NodeList g={g} /></div>
+          </div>
+          <p className="mt-2 px-1 text-xs text-muted">
+            A real healed run: the <span className="text-ink">customer-amount</span> break is caught by the contract,
+            patched by the healer, verified by the gate, and loaded. The five parts below annotate each stage.
+          </p>
         </div>
       </section>
 
@@ -90,7 +101,7 @@ export function HowItWorks() {
 
       <section className="panel space-y-2 p-5 text-sm text-ink/90">
         <h2 className="text-lg font-semibold text-ink">The LLM agent tier</h2>
-        <p>
+        <p className="max-w-[72ch]">
           There's a fourth healer: an LLM agent that tackles the breakages the rules give up on (a synonym rename,
           European decimals, a comment line above a CSV header). It defaults to a local open model via Ollama, with
           free hosted options (Groq, Gemini) and a paid Claude option. Because it needs a model runtime and network

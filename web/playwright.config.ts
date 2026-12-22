@@ -7,6 +7,7 @@ export default defineConfig({
   outputDir: "./playwright-results",
   fullyParallel: false,
   workers: 1,
+  retries: process.env.CI ? 1 : 0,
   timeout: 180_000,
   expect: { timeout: 150_000 },
   reporter: [["list"]],

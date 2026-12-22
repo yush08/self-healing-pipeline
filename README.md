@@ -27,11 +27,11 @@ The self-healing pipeline auto-repaired 4 out of 5 fixable breakages and **never
 
 ## Live demo
 
-**▶ [Try it in your browser](https://REPLACE-WITH-YOUR-VERCEL-URL)** — the real Python pipeline
+**▶ [Try it in your browser](https://self-healing-pipeline-bice.vercel.app)** — the real Python pipeline
 compiled to WebAssembly (Pyodide). There is no backend, and any CSV you upload never leaves your
 computer.
 
-[![The live simulator healing a unit-change breakage](docs/simulator.png)](https://REPLACE-WITH-YOUR-VERCEL-URL)
+[![The live simulator healing a column-rename breakage](docs/simulator.png)](https://self-healing-pipeline-bice.vercel.app)
 
 Five pages: an **Overview**, a **live simulator** (run any of the 28 breakages against any healer,
 in-browser), **bring your own CSV** (infer a contract from a known-good file, then validate / heal /

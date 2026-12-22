@@ -94,4 +94,33 @@
     background-size: 22px 22px;
     background-position: -1px -1px;
   }
+
+  /* ---- Motion (transform/opacity only; honours prefers-reduced-motion below) ---- */
+  :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --pk-dur: 1700ms; }
+
+  /* a node lights up as the packet reaches it */
+  @keyframes pk-pop { from { opacity: 0.3; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+  /* the data packet travels the active route, then fades at the terminal node */
+  @keyframes pk-travel { 0% { offset-distance: 0%; opacity: 1; } 86% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+  /* the docked result settles in last */
+  @keyframes pk-dock { from { opacity: 0.55; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .pk-node { transform-box: fill-box; transform-origin: center; animation: pk-pop 360ms var(--ease-out) both; }
+  .pk-packet { animation: pk-travel var(--pk-dur) var(--ease-out) both; }
+  .pk-dock { animation: pk-dock 360ms var(--ease-out) both; animation-delay: calc(var(--pk-dur) * 0.72); }
+
+  /* press / hover feedback */
+  .btn { transition: transform 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .pk-tile { transition: opacity 150ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .pk-tile:hover > rect:first-of-type { stroke: rgba(255, 255, 255, 0.3); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* final state instantly: no travel, no pops, no delayed settle */
+  .pk-node, .pk-packet, .pk-dock { animation: none !important; opacity: 1 !important; transform: none !important; animation-delay: 0ms !important; }
+  .pk-packet { display: none; }
+  .btn:active:not(:disabled) { transform: none; }
 }

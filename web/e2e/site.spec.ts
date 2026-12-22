@@ -1,6 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
 
 const SHOTS = "playwright-screenshots";
+// Pyodide boots from the CDN on first run; CI machines are slower, so give the two live
+// tests a longer expect (and a matching per-test cap). Local timings are unchanged.
+const LIVE_EXPECT = process.env.CI ? 240_000 : 150_000;
+const LIVE_TEST = process.env.CI ? 300_000 : 180_000;
 const PAGES = [
   { path: "#/", name: "overview" },
   { path: "#/simulator", name: "simulator" },
@@ -35,6 +39,7 @@ for (const vp of VIEWPORTS) {
 }
 
 test("simulator runs unit_change_minor live and heals @ 1280px", async ({ page }) => {
+  test.setTimeout(LIVE_TEST);
   await page.setViewportSize({ width: 1280, height: 900 });
   const errors = watchConsole(page);
   await page.goto("#/simulator", { waitUntil: "load" });
@@ -43,19 +48,20 @@ test("simulator runs unit_change_minor live and heals @ 1280px", async ({ page }
   await page.getByRole("button", { name: "Run live" }).click();
 
   // Pyodide boots from the CDN on first run; wait for the "ran live" marker, then the verdict.
-  await expect(page.getByText("ran live in your browser")).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByText("ran live in your browser")).toBeVisible({ timeout: LIVE_EXPECT });
   await expect(page.getByText("Healed", { exact: true }).first()).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/1280px/simulator-live-healed.png`, fullPage: true });
   expect(errors, `console errors:\n${errors.join("\n")}`).toEqual([]);
 });
 
 test("bring-your-own-CSV sample flow heals @ 1280px", async ({ page }) => {
+  test.setTimeout(LIVE_TEST);
   await page.setViewportSize({ width: 1280, height: 900 });
   const errors = watchConsole(page);
   await page.goto("#/upload", { waitUntil: "load" });
 
   await page.getByRole("button", { name: "Try with sample data" }).click();
-  await expect(page.getByText("Healed", { exact: true }).first()).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByText("Healed", { exact: true }).first()).toBeVisible({ timeout: LIVE_EXPECT });
   await page.screenshot({ path: `${SHOTS}/1280px/your-csv-sample-healed.png`, fullPage: true });
   expect(errors, `console errors:\n${errors.join("\n")}`).toEqual([]);
 });

@@ -167,7 +167,7 @@ def run_simulation(scenario_name: str, seed: int = 1, healer_name: str = "rules"
                 "root_cause": decision.root_cause, "steps": list(decision.steps),
                 "ops": [o.as_dict() for o in decision.ops], "gate_failures": list(decision.gate_failures),
             },
-            "patch_yaml": yaml.safe_dump({"ops": [o.as_dict() for o in decision.ops]}, sort_keys=False).strip()
+            "patch_yaml": yaml.safe_dump({"ops": [o.as_dict() for o in decision.ops]}, sort_keys=False, allow_unicode=True).strip()
             if decision and decision.action == "heal" and decision.ops else "",
             "incident_md": incident_path.read_text(encoding="utf-8") if incident_path.exists() else "",
         }
@@ -199,7 +199,7 @@ def _read_csv(text: str):
 
 def infer_yaml(csv_text: str, kind: str = "master", source: str = "upload") -> str:
     """Learn a contract from a known-good CSV, as editable YAML."""
-    return yaml.safe_dump(infer_contract(_read_csv(csv_text), source=source, kind=kind), sort_keys=False).strip()
+    return yaml.safe_dump(infer_contract(_read_csv(csv_text), source=source, kind=kind), sort_keys=False, allow_unicode=True).strip()
 
 
 def run_upload(csv_text: str, contract_yaml: str, healer_name: str = "rules") -> dict:
@@ -253,7 +253,7 @@ def run_upload(csv_text: str, contract_yaml: str, healer_name: str = "rules") ->
                 "ops": [o.as_dict() for o in decision.ops], "gate_failures": list(decision.gate_failures),
             },
             "gate": None if gate_passed is None else {"passed": gate_passed, "reasons": gate_reasons},
-            "patch_yaml": yaml.safe_dump({"ops": [o.as_dict() for o in decision.ops]}, sort_keys=False).strip()
+            "patch_yaml": yaml.safe_dump({"ops": [o.as_dict() for o in decision.ops]}, sort_keys=False, allow_unicode=True).strip()
             if decision and decision.action == "heal" and decision.ops else "",
             "incident_md": incident_md,
             "cleaned_csv": after.to_csv(index=False) if healed or clean else "",

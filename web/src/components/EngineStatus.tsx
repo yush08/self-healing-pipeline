@@ -5,7 +5,7 @@ export function EngineStatus() {
   const s = useEngine();
   const ready = s.stage === "ready";
   const failed = s.stage === "error";
-  const dot = ready ? "bg-ok" : failed ? "bg-bad" : "bg-warn animate-pulse";
+  const dot = ready ? "bg-ok" : failed ? "bg-bad" : "bg-warn";
   return (
     <div
       className="flex items-center gap-2 rounded-md border border-border bg-panel2 px-2.5 py-1 text-xs text-muted"

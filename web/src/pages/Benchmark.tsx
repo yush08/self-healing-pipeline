@@ -37,13 +37,16 @@ function cell(res: Res, scenario: string) {
   return { common, good, total: outs.length };
 }
 
+// Heatmap cell: tinted by the commonest outcome's tone, with an outlined pill (glyph + seeds-good).
+const CELL_BG: Record<string, string> = { ok: "bg-ok/10", bad: "bg-bad/10", warn: "bg-warn/10" };
+const PILL_CLASS: Record<string, string> = { ok: "pill pill-ok", bad: "pill pill-bad", warn: "pill pill-warn" };
 function Cell({ c }: { c: ReturnType<typeof cell> }) {
-  if (!c) return <td className="px-3 py-2 text-center text-muted">–</td>;
-  const tone = c.good === c.total ? "text-ok" : c.good === 0 ? "text-bad" : "text-warn";
+  if (!c) return <td className="px-3 py-1.5 text-center text-muted">–</td>;
   const meta = OUTCOME[c.common];
+  const tone = meta?.tone ?? "warn";
   return (
-    <td className="px-3 py-2 text-center">
-      <span className={`tnum inline-flex items-center gap-1.5 ${tone}`} title={meta?.note ?? c.common}>
+    <td className={`px-3 py-1.5 text-center ${CELL_BG[tone]}`}>
+      <span className={`${PILL_CLASS[tone]} tnum`} title={meta?.note ?? c.common}>
         <span aria-hidden>{ICON[c.common] ?? ""}</span>
         {c.good}/{c.total}
       </span>
@@ -101,14 +104,14 @@ export function Benchmark() {
 
       <section className="panel space-y-3 p-5 text-sm text-ink/90">
         <h2 className="text-lg font-semibold text-ink">Known vs. held-out</h2>
-        <p>
+        <p className="max-w-[72ch]">
           If the same person writes the rules and the tests, scoring 100% proves very little. So 7 scenarios were
           written <em>after the rule engine was frozen</em>, to measure whether it generalises to breakages it was
           never designed against. The rules stay at 0 wrong fixes on both sets — but only heal 25% of the held-out
           fixable breaks, which is the honest number and the reason the LLM agent tier exists.
         </p>
         <h3 className="pt-1 font-semibold text-ink">The bug the held-out set caught</h3>
-        <p>
+        <p className="max-w-[72ch]">
           Inverted FX rates (USD per INR instead of INR per USD) moved the median by 0.000144×. The contract stored
           that ratio rounded to 4 decimals — exactly 0.0001 — so the rules read it as a clean “×10⁻⁴ unit change”
           and scaled the rates by 10,000, and the gate's distribution band happened to pass the result. Both holes
@@ -149,10 +152,10 @@ export function Benchmark() {
             </thead>
             <tbody>
               {rows.map((s) => (
-                <tr key={s.scenario} className="border-b border-border/60 last:border-0">
+                <tr key={s.scenario} className="border-b border-border/60 transition-colors last:border-0 hover:bg-white/[0.03]">
                   <th scope="row" className="px-3 py-2 text-left font-normal">
                     <code className="text-ink">{s.scenario}</code>
-                    {s.heldout && <span className="ml-1.5 rounded border border-accent/40 px-1 text-[10px] text-accent">held-out</span>}
+                    {s.heldout && <span className="ml-1.5 rounded border border-accent/40 px-1 text-[11px] text-accent">held-out</span>}
                   </th>
                   <td className="px-3 py-2 text-muted">{s.expected === "escalate" ? "stop" : s.expected === "no_incident" ? "harmless" : "fix"}</td>
                   {FILES.map((f) => <Cell key={f.label} c={cell(f, s.scenario)} />)}

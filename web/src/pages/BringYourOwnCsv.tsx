@@ -29,6 +29,96 @@ async function readFile(f: File): Promise<string> {
   return f.text();
 }
 
+// The inferred contract comes back as regular, machine-dumped YAML. Parse that known shape into a
+// scannable key-value panel; the raw text stays editable in a collapsible below. Returns null on
+// anything unexpected, so the raw editor is always the source of truth.
+type Col = { name: string; type: string; nulls: string; rules: string[] };
+function parseContract(y: string): { meta: [string, string][]; columns: Col[] } | null {
+  const lines = y.replace(/\r/g, "").split("\n");
+  const meta: [string, string][] = [];
+  const scalar = (k: string) => { const l = lines.find((x) => x.startsWith(k + ": ")); return l ? l.slice(k.length + 2).trim() : ""; };
+  for (const k of ["source", "kind", "format"]) { const v = scalar(k); if (v) meta.push([k, v]); }
+  const pkI = lines.indexOf("primary_key:");
+  if (pkI >= 0) {
+    const pk: string[] = [];
+    for (let j = pkI + 1; j < lines.length && /^- /.test(lines[j]); j++) pk.push(lines[j].slice(2).trim());
+    if (pk.length) meta.push(["primary key", pk.join(", ")]);
+  }
+  const columns: Col[] = [];
+  const colI = lines.indexOf("columns:");
+  if (colI >= 0) {
+    let cur: Col | null = null, inAllowed = false, allowed: string[] = [];
+    const flush = () => { if (cur) { if (allowed.length) cur.rules.push(allowed.join(" / ")); columns.push(cur); } };
+    for (let j = colI + 1; j < lines.length; j++) {
+      const line = lines[j];
+      if (line === "") continue;
+      if (!line.startsWith("  ")) break; // dedented out of the columns block
+      const nameM = line.match(/^  (\S+):\s*$/);
+      const itemM = line.match(/^ {4}- (.+)$/);
+      const propM = line.match(/^ {4}(\w+):\s*(.*)$/);
+      if (nameM) { flush(); cur = { name: nameM[1], type: "", nulls: "", rules: [] }; inAllowed = false; allowed = []; }
+      else if (itemM && inAllowed) allowed.push(itemM[1].trim());
+      else if (propM && cur) {
+        const [, k, v] = propM;
+        inAllowed = k === "allowed";
+        if (k === "type") cur.type = v;
+        else if (k === "max_null_rate") cur.nulls = `≤${Math.round(parseFloat(v) * 100)}% null`;
+        else if (k === "min") cur.rules.push(`min ${v}`);
+        else if (k === "max") cur.rules.push(`max ${v}`);
+      }
+    }
+    flush();
+  }
+  return columns.length ? { meta, columns } : null;
+}
+
+function ContractPanel({ yaml, name }: { yaml: string; name: string }) {
+  const c = parseContract(yaml);
+  if (!c) return null;
+  return (
+    <div className="panel-2 overflow-hidden rounded-lg">
+      <div className="flex items-center justify-between border-b border-border px-3 py-2">
+        <span className="meta-key">Inferred contract · {name}</span>
+        <span className="mono text-[11px] text-muted">{c.columns.length} columns</span>
+      </div>
+      <dl className="flex flex-wrap gap-x-5 gap-y-1 px-3 py-2 text-xs">
+        {c.meta.map(([k, v]) => (
+          <div key={k} className="flex gap-1.5"><dt className="text-muted">{k}</dt><dd className="mono text-ink">{v}</dd></div>
+        ))}
+      </dl>
+      <div className="overflow-x-auto border-t border-border">
+        <table className="w-full text-left text-xs">
+          <thead>
+            <tr className="text-muted">
+              <th className="px-3 py-1.5 font-semibold">Column</th>
+              <th className="px-3 py-1.5 font-semibold">Type</th>
+              <th className="px-3 py-1.5 font-semibold">Rules</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.columns.map((col) => (
+              <tr key={col.name} className="border-t border-border/60 transition-colors hover:bg-white/[0.03]">
+                <td className="whitespace-nowrap px-3 py-1.5"><code className="text-accent">{col.name}</code></td>
+                <td className="px-3 py-1.5"><span className="pill">{col.type || "—"}</span></td>
+                <td className="px-3 py-1.5">
+                  {col.nulls && <span className="mr-2 text-muted">{col.nulls}</span>}
+                  {col.rules.map((r, i) => <span key={i} className="pill mr-1 whitespace-nowrap">{r}</span>)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// one-time self-check: the parser must read a known inferred contract
+{
+  const t = parseContract("source: upload\nkind: master\nprimary_key:\n- id\ncolumns:\n  id:\n    type: int\n    max_null_rate: 0.05\n    min: 0\n  cur:\n    type: string\n    allowed:\n    - A\n    - B\n");
+  console.assert(!!t && t.columns.length === 2 && t.columns[1].rules.join().includes("A / B") && t.columns[0].nulls === "≤5% null", "parseContract self-check failed", t);
+}
+
 function BeforeAfter({ r }: { r: UploadResult }) {
   if (!r.after.length) return null;
   const changed = (i: number, c: string) => (r.before[i]?.[c] ?? "") !== (r.after[i]?.[c] ?? "");
@@ -52,7 +142,7 @@ function BeforeAfter({ r }: { r: UploadResult }) {
           </thead>
           <tbody className="tnum">
             {r.after.map((row, i) => (
-              <tr key={i} className="border-b border-border/50">
+              <tr key={i} className="border-b border-border/50 transition-colors hover:bg-white/[0.03]">
                 {r.columns.map((c) => (
                   <td key={c} title={changed(i, c) ? `was: ${r.before[i]?.[c] ?? "—"}` : undefined}
                     className={`px-2 py-1.5 ${changed(i, c) ? "rounded bg-ok/15 text-ok ring-1 ring-ok/40" : "text-ink/90"}`}>
@@ -198,11 +288,14 @@ export function BringYourOwnCsv() {
         </fieldset>
 
         {yaml ? (
-          <label className="block space-y-1">
-            <span className="text-xs text-muted">Inferred contract from <code className="text-accent">{goodName}</code> — edit as needed:</span>
-            <textarea value={yaml} onChange={(e) => setYaml(e.target.value)} spellCheck={false}
-              className="h-64 w-full rounded-md border border-border bg-panel2 p-3 font-mono text-xs text-ink" />
-          </label>
+          <div className="space-y-2">
+            <ContractPanel yaml={yaml} name={goodName} />
+            <details className="text-xs">
+              <summary className="cursor-pointer select-none text-muted hover:text-ink">Edit the raw contract YAML</summary>
+              <textarea value={yaml} onChange={(e) => setYaml(e.target.value)} spellCheck={false}
+                className="mt-2 h-64 w-full rounded-md border border-border bg-panel2 p-3 font-mono text-xs text-ink" />
+            </details>
+          </div>
         ) : (
           <p className="text-sm text-muted">No contract yet — upload a clean CSV (or use the sample) to learn one.</p>
         )}

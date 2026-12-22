@@ -52,7 +52,7 @@ function TabItem({ p, active }: { p: (typeof PAGES)[number]; active: boolean }) 
   const Icon = p.icon;
   return (
     <a href={p.to} aria-label={p.label} aria-current={active ? "page" : undefined}
-      className={`flex flex-1 flex-col items-center gap-1 py-2 text-[10px] ${active ? "text-ink" : "text-muted"}`}>
+      className={`flex flex-1 flex-col items-center gap-1 py-2 text-[11px] ${active ? "text-ink" : "text-muted"}`}>
       <Icon className="h-[22px] w-[22px]" />
       <span className="leading-none">{p.label}</span>
     </a>
