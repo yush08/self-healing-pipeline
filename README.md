@@ -15,13 +15,15 @@ against ground truth, so it never takes the pipeline's own word for it.
 | No healing (contracts only) | 30 / 84 | 0% | 100% | **0** |
 | Naive "make it green" (coerce + drop bad rows) | 12 / 84 | 11% | 11% | **60**  |
 | **Rule engine + verification gate** | **75 / 84** | **83%** | **100%** | **0** |
-| Rules + LLM agent (hybrid, free local model) | *run it: `python -m shp bench --healer hybrid`* | | | |
 
 *84 runs = 28 scenarios × 3 random seeds. "Silent corruption" means the pipeline loaded data that
 differs from the ground truth for that day, or loaded data it should have quarantined.*
 
 **The headline:** the naive auto-fix most teams ship loaded wrong data in **71% of incidents**.
 The self-healing pipeline auto-repaired 4 out of 5 fixable breakages and **never loaded a wrong number**.
+
+An optional LLM agent tier (rules + a free local model) targets the breakages the rules escalate;
+see [The agent tier, for free](#the-agent-tier-for-free) to benchmark it yourself.
 
 ---
 
