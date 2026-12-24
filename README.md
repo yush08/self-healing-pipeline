@@ -72,7 +72,7 @@ flowchart LR
     C[Chaos injector<br/>28 breakage types] -.->|sabotage| L
     L --> E[Extract] --> A[Adapter<br/>learned patches] --> K{Data contract<br/>schema · types · nulls · enums<br/>volume · distribution · freshness}
     K -->|pass| W[(DuckDB star schema<br/>fact_orders + 3 dims)]
-    K -->|fail| H[Healer<br/>tier 1: rule playbooks<br/>tier 2: LLM agent<br/>(free local model)]
+    K -->|fail| H["Healer<br/>tier 1: rule playbooks<br/>tier 2: LLM agent<br/>(free local model)"]
     H -->|proposed patch| G{Verification gate<br/>policy · dry run · row count}
     G -->|pass| P[Save patch + incident report] --> A
     G -->|fail| Q[Quarantine the day<br/>+ escalate to human]
